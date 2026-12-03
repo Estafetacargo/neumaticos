@@ -248,8 +248,9 @@ function vHist(){
 function renderBar(){
   const n=S.pick.size;const show=S.tab==='flota'&&S.sel&&S.canWrite&&n>0;
   $('#bar').innerHTML=show?`<div class="bar-act"><b>${n} seleccionado${n>1?'s':''}</b>
+   <button class="btn sm pri" data-act="inicial">Registrar actual</button>
    <button class="btn sm" data-act="rotar" ${n===2?'':'disabled'} title="Marca exactamente 2">Rotar</button>
-   <button class="btn sm pri" data-act="cambiar">Cambiar</button><button class="btn sm" data-act="reparar">Reparar</button>
+   <button class="btn sm" data-act="cambiar">Cambiar</button><button class="btn sm" data-act="reparar">Reparar</button>
    <button class="btn sm" data-act="retirar">Retirar</button><button class="btn sm" data-act="inspeccion">Inspección</button>
    <button class="btn sm" data-clear>Limpiar</button></div>`:''}
 
@@ -267,6 +268,9 @@ function abrir(act){
   if(act==='cambiar')cuerpo=ps.map(p=>sale(p,'Neumático que SALE')+`<fieldset class="fs in"><legend>Neumático que ENTRA · ${esc(lab(p))}</legend><label for="s_${p}">Serie</label><input id="s_${p}" name="s_${p}" placeholder="N° de serie o fuego"></fieldset>`).join('')+
     `<div class="row2"><div><label for="fm">Marca (entra)</label><input id="fm" name="marca" placeholder="Ej: Michelin"></div><div><label for="fme">Medida (entra)</label><input id="fme" name="medida" placeholder="Ej: 295/80 R22.5"></div></div>`;
   if(act==='retirar')cuerpo=`<p class="hint">La posición quedará sin neumático hasta que registres un cambio.</p>`+ps.map(p=>sale(p,'Neumático retirado')).join('');
+  if(act==='inicial')cuerpo=`<p class="hint">Registra los neumáticos que el vehículo ya tiene montados hoy (no cuenta como cambio).</p>`+ps.map(p=>`<label for="s_${p}">Serie · ${esc(lab(p))}</label><input id="s_${p}" name="s_${p}" value="${esc(pos[p]?.serie||'')}" placeholder="N° de serie o fuego">`).join('')+
+    `<div class="row2"><div><label for="fm">Marca</label><input id="fm" name="marca" placeholder="Ej: Michelin"></div><div><label for="fme">Medida</label><input id="fme" name="medida" placeholder="Ej: 295/80 R22.5"></div></div>
+     <label for="fmm">Profundidad (mm)</label><input id="fmm" name="mm" inputmode="decimal" placeholder="Ej: 12">`;
   if(act==='inspeccion')cuerpo=`<div class="row2"><div><label for="fmm">Profundidad (mm)</label><input id="fmm" name="mm" inputmode="decimal" placeholder="Ej: 9"></div><div><label for="fr">Resultado</label><select id="fr" name="res"><option>OK</option><option>Revisar</option></select></div></div>`;
   if(act==='reparar')cuerpo=`<p class="hint">Se registra la reparación en ${ps.length} posición${ps.length>1?'es':''}.</p>`;
   $('#modal').innerHTML=`<div class="ov" data-close><form class="sheet" id="fact" data-act="${act}"><h3>${ACC[act].n}</h3><p class="sub">${esc(v.patente)} · ${ps.map(p=>esc(lab(p))).join(', ')}</p>${cuerpo}${comun}
@@ -283,6 +287,7 @@ async function guardar(act,fd){
   for(const p of act==='rotar'?[]:ps){const cur=norm(pos[p]||{});const m={...base,posiciones:[p],posDesc:lab(p),serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''};
     const salida=()=>({serieSale:g('ss_'+p),marcaSale:g('sm_'+p),medidaSale:g('sme_'+p),mmSale:g('smm_'+p),motivo:g('smo_'+p),destino:g('sd_'+p)});
     if(act==='cambiar'){const s=g('s_'+p);np[p]=norm({serie:s,marca:g('marca'),medida:g('medida'),estado:'nuevo',fecha});Object.assign(m,salida(),{serieEntra:s,marca:g('marca'),medida:g('medida')})}
+    if(act==='inicial'){const s=g('s_'+p);np[p]=norm({serie:s,marca:g('marca'),medida:g('medida'),mm:g('mm'),estado:'inicial',fecha});Object.assign(m,{serieEntra:s,marca:g('marca'),medida:g('medida'),mm:g('mm')})}
     if(act==='reparar'){np[p]={...cur,estado:'reparado',fecha};m.serieSale=cur.serie}
     if(act==='retirar'){np[p]=norm({estado:'vacio',fecha});Object.assign(m,salida())}
     if(act==='inspeccion'){const mm=g('mm');np[p]={...cur,mm,estado:g('res')==='Revisar'?'revisar':'ok',fecha};Object.assign(m,{serieSale:cur.serie,mm,obs:[g('res'),obs].filter(Boolean).join(' · ')})}
