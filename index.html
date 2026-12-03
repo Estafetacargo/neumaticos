@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de neumáticos</title>
+<meta name="theme-color" content="#f2591d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: taller de flota, directo y práctico, se usa con una mano en el patio
+   IDEA: la hoja de control de neumáticos del taller, con el camión visto desde arriba
+   PICTURE: el chasis del vehículo con cada neumático como botón que se toca
+   COLOUR and TYPE: goma #2b2f33, hormigón claro, naranjo de seguridad #f2591d; Barlow Condensed + Barlow
+   LAYOUT: flota a la izquierda, diagrama al centro; en celular se apila */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f0ec,#141719);--card:light-dark(#ffffff,#1d2124);--ink:light-dark(#1b1f22,#eceae4);--mute:light-dark(#5d646a,#9aa1a6);
+--line:light-dark(#dcd9d1,#2e3438);--acc:#f2591d;--accInk:#fff;--rub:light-dark(#2b2f33,#3a4045);--chas:light-dark(#c9c6bd,#3b4146);
+--nuevo:#1f9d6b;--rotado:#2f7fd8;--reparado:#8a5cd6;--revisar:#e0a100;--vacio:transparent;--ok:#5b6670}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{padding:16px max(4vw,14px) 10px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header h1{font-size:30px}
+.sync{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--revisar)}.dot.on{background:var(--nuevo)}.dot.off{background:#c33}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:6px;padding:10px max(4vw,14px) 0}
+.tabs button{min-height:44px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mute)}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+main{padding:14px max(4vw,14px) 120px;max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.grid.det .side{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.vlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.vrow{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;width:100%;min-height:56px}
+.vrow.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.plate{font-family:"Barlow Condensed";font-weight:700;font-size:20px;letter-spacing:.06em;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:0 8px;white-space:nowrap}
+.vrow small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:64px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.axed{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.axed div{display:flex;align-items:center;gap:8px;font-size:14px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.head h2{font-size:32px}
+.sub{color:var(--mute);font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:18px;margin-top:14px}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}}
+.truck{position:relative;margin:0 auto;width:min(100%,300px);min-height:470px;display:flex;flex-direction:column;align-items:center;padding:12px 0 16px}
+.rails{position:absolute;top:56px;bottom:56px;left:50%;width:70px;transform:translateX(-50%);border-left:10px solid var(--chas);border-right:10px solid var(--chas)}
+.cab{position:relative;width:150px;height:70px;border-radius:18px 18px 6px 6px;background:var(--chas);display:grid;place-items:center;font:700 13px "Barlow Condensed";letter-spacing:.08em;color:var(--mute);z-index:1}
+.cab::after{content:"";position:absolute;top:8px;left:14px;right:14px;height:16px;border-radius:8px;background:light-dark(#9fb6c4,#2c3e4a)}
+.king{position:relative;z-index:1;width:200px;height:34px;border:2px dashed var(--chas);border-radius:8px;display:grid;place-items:center;font:600 12px Barlow;color:var(--mute)}
+.front{font:600 12px Barlow;color:var(--mute);margin-bottom:4px}
+.sp{flex:1;min-height:30px}
+.axle{position:relative;z-index:1;display:flex;align-items:center;gap:4px;margin:6px 0}
+.axle .bar{width:64px;height:8px;background:var(--chas);border-radius:4px;display:grid;place-items:center;font:700 11px "Barlow Condensed";color:var(--mute)}
+.axle .bar span{background:var(--card);padding:0 4px;border-radius:4px;line-height:14px}
+.side4{display:flex;gap:4px}
+.t{width:32px;height:62px;border-radius:9px;border:0;padding:0;position:relative;background:var(--rub);
+background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,255,255,.12) 6px 8px);display:grid;place-items:center;transition:transform .12s}
+.t::before{content:"";position:absolute;inset:auto 5px 5px 5px;height:6px;border-radius:3px;background:var(--st,transparent)}
+.t span{font:700 10px "Barlow Condensed";color:#fff;writing-mode:vertical-rl;opacity:.8}
+.t.s-nuevo{--st:var(--nuevo)}.t.s-rotado{--st:var(--rotado)}.t.s-reparado{--st:var(--reparado)}.t.s-revisar{--st:var(--revisar)}.t.s-ok{--st:var(--ok)}
+.t.s-vacio{background:none;border:2px dashed var(--mute)}.t.s-vacio span{color:var(--mute)}
+.t.on{outline:3px solid var(--acc);outline-offset:2px;transform:scale(1.06)}
+.rep{position:relative;z-index:1;display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hint{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bar-act{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+.bar-act b{margin-right:auto;font-size:14px}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:26px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.empty{padding:28px 10px;text-align:center;color:var(--mute)}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;font-size:14px;font-weight:600}
+.fs{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin:12px 0 0}.fs legend{font-weight:700;font-size:14px;padding:0 6px}.fs.out{border-left:5px solid #c0392b}.fs.in{border-left:5px solid var(--nuevo)}
+.note{font-size:12px;color:var(--mute);margin-top:10px}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.filt>*{flex:1 1 160px;width:auto}
+.ev{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.ev .meta{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.t{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div><h1>Registro de neumáticos</h1><div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Conectando…</span></div></div>
+  <div class="chips"><button class="btn pri" id="xls">Descargar Excel</button><button class="btn" id="salir" hidden>Salir</button></div>
+</header>
+<div id="login" class="ov" style="align-items:center;background:var(--bg)" hidden><form class="sheet" id="flog" style="border-radius:18px;margin:16px">
+  <h3>Control de neumáticos</h3><p class="sub">Ingresa con el correo y la clave que te asignaron.</p>
+  <label for="le">Correo</label><input id="le" type="email" autocomplete="username" required>
+  <label for="lp">Clave</label><input id="lp" type="password" autocomplete="current-password" required>
+  <p id="lmsg" class="sub" role="status"></p>
+  <div class="acts"><button type="button" class="btn" id="lolv">Olvidé mi clave</button><button class="btn pri" type="submit">Entrar</button></div></form></div>
+<nav class="tabs"><button data-tab="flota" class="on">Flota</button><button data-tab="hist">Historial</button></nav>
+<main id="app"></main>
+<div id="bar"></div><div id="modal"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,query,orderBy,limit,onSnapshot,setDoc,addDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const fbApp=initializeApp({apiKey:"AIzaSyDS0rNDmQRvO5Bx6etUQQeCpKIi-XFd5xA",authDomain:"control-neumaticos-estafeta.firebaseapp.com",projectId:"control-neumaticos-estafeta",storageBucket:"control-neumaticos-estafeta.firebasestorage.app",messagingSenderId:"332719882893",appId:"1:332719882893:web:e11893f326bca0908918c4"});
+const auth=getAuth(fbApp);
+const fdb=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+{
+const TIPOS={
+ camioneta:{n:'Camioneta',e:[0,0],rep:1},
+ camion:{n:'Camión 2 ejes',e:[0,1],rep:1},
+ camion3:{n:'Camión 3 ejes',e:[0,1,1],rep:1},
+ tracto42:{n:'Tracto 4x2',e:[0,1],rep:0},
+ tracto64:{n:'Tracto 6x4',e:[0,1,1],rep:0},
+ rampla2:{n:'Rampla 2 ejes',e:[1,1],rep:1,r:1},
+ rampla3:{n:'Rampla 3 ejes',e:[1,1,1],rep:1,r:1},
+ rampla3s:{n:'Rampla 3 ejes súper single',e:[0,0,0],rep:1,r:1},
+ otro:{n:'Personalizado',e:[0,1],rep:0}
+};
+const ACC={rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
+const EST={nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
+const S={veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtF=f=>f?f.split('-').reverse().join('-'):'';
+const pid=p=>String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function sync(state,txt){$('#dot').className='dot '+state;$('#syncTxt').textContent=txt}
+
+/* posiciones */
+function posiciones(v){const out=[];(v.ejes||[]).forEach((d,i)=>{const n=i+1;
+  if(d){out.push(`E${n}-I-EXT`,`E${n}-I-INT`,`E${n}-D-INT`,`E${n}-D-EXT`)}else out.push(`E${n}-I`,`E${n}-D`)});
+  for(let k=1;k<=(v.rep||0);k++)out.push('REP'+k);return out}
+function lab(c){if(c.startsWith('REP'))return 'Repuesto '+c.slice(3);const[e,s,x]=c.split('-');
+  return `Eje ${e.slice(1)} · ${s==='I'?'Izq.':'Der.'}${x?(x==='EXT'?' exterior':' interior'):''}`}
+function corto(c){if(c.startsWith('REP'))return 'R'+c.slice(3);const[e,s,x]=c.split('-');return e.slice(1)+s+(x?x[0]:'')}
+const norm=o=>({serie:o.serie||'',marca:o.marca||'',medida:o.medida||'',mm:o.mm??'',estado:o.estado||'',fecha:o.fecha||''});
+
+/* almacenamiento: Firebase (funciona sin señal; sube al volver la conexión) */
+const errTxt=er=>er?.code==='permission-denied'?'Tu correo no está autorizado':'No se pudo guardar, reintenta';
+const fire=p=>{p.catch(er=>toast(errTxt(er)));return Promise.resolve()};
+const store={
+ subVeh:(f,err)=>onSnapshot(collection(fdb,'vehiculos'),{includeMetadataChanges:true},s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());f(o,s.metadata)},err),
+ subMov:(f,err)=>onSnapshot(query(collection(fdb,'movimientos'),orderBy('ts','desc'),limit(3000)),{includeMetadataChanges:true},s=>f(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata),err),
+ saveVeh:(id,o)=>fire(setDoc(doc(fdb,'vehiculos',id),o)),
+ patchPos:(id,p)=>fire(setDoc(doc(fdb,'vehiculos',id),{pos:p},{merge:true})),
+ delVeh:id=>fire(deleteDoc(doc(fdb,'vehiculos',id))),
+ addMov:o=>fire(addDoc(collection(fdb,'movimientos'),o)),
+ delMov:id=>fire(deleteDoc(doc(fdb,'movimientos',id)))};
+
+async function resolverNombres(){}
+const nom=id=>id?String(id).split('@')[0]:'—';
+
+/* render */
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+  $('#app').innerHTML=S.tab==='flota'?vFlota():vHist();
+  renderBar();
+}
+function vFlota(){
+  const vs=Object.entries(S.veh).sort((a,b)=>a[0].localeCompare(b[0]));
+  const list=vs.length?vs.map(([id,v])=>`<button class="vrow ${S.sel===id?'on':''}" data-veh="${esc(id)}"><span class="plate">${esc(v.patente)}</span><span><b>${esc(TIPOS[v.tipo]?.n||'Vehículo')}</b><small>${esc(v.alias||'')} ${posiciones(v).filter(p=>!p.startsWith('REP')).length} neumáticos</small></span></button>`).join('')
+   :`<div class="empty">Todavía no hay vehículos. Agrega el primero abajo.</div>`;
+  const side=`<section class="side"><div class="card"><h3 style="font-size:22px">Vehículos (${vs.length})</h3><div class="vlist">${list}</div></div>
+   ${S.canWrite?`<div class="card" style="margin-top:14px">${fAgregar()}</div>`:''}</section>`;
+  const v=S.sel&&S.veh[S.sel];
+  const det=v?vDetalle(S.sel,v):`<section class="card empty"><h2 style="font-size:28px;color:var(--ink)">Elige un vehículo</h2><p>Toca una patente para ver su diagrama de neumáticos y registrar rotaciones, cambios o retiros.</p></section>`;
+  return `<div class="grid ${v?'det':''}">${side}${det}</div>`;
+}
+function fAgregar(){const f=S.form;
+  return `<h3 style="font-size:22px">Agregar vehículo</h3>
+  <form id="fadd"><label for="pat">Patente</label><input id="pat" name="pat" required placeholder="Ej: ABCD12" autocapitalize="characters">
+  <label>Tipo</label><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${f.tipo===k?'on':''}" data-tipo="${k}">${t.n}</button>`).join('')}</div>
+  <label>Ejes (desde adelante)</label><div class="axed">${f.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-ax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d?'on':''}" data-ax="${i}" data-d="1">Dual</button></div>`).join('')}
+  <div><button type="button" class="btn sm" data-axn="1">+ eje</button><button type="button" class="btn sm" data-axn="-1" ${f.e.length<2?'disabled':''}>− eje</button></div></div>
+  <div class="row2"><div><label for="rep">Repuestos</label><select id="rep" name="rep">${[0,1,2].map(n=>`<option ${f.rep==n?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div><label for="uni">Unidad</label><select id="uni" name="uni"><option value="0" ${f.r?'':'selected'}>Con cabina</option><option value="1" ${f.r?'selected':''}>Rampla / remolque</option></select></div></div>
+  <label for="ali">Nombre o nota (opcional)</label><input id="ali" name="ali" placeholder="Ej: Rampla 07 · Santiago">
+  <div class="acts"><button class="btn pri" type="submit">Agregar</button></div></form>`}
+function vDetalle(id,v){
+  const pos=v.pos||{};const st=p=>(pos[p]||{}).estado||'';
+  const tire=p=>`<button class="t s-${st(p)} ${S.pick.has(p)?'on':''}" data-p="${p}" aria-label="${esc(lab(p))}" aria-pressed="${S.pick.has(p)}"><span>${corto(p)}</span></button>`;
+  const axle=(d,i)=>{const n=i+1;const L=d?[`E${n}-I-EXT`,`E${n}-I-INT`]:[`E${n}-I`];const R=d?[`E${n}-D-INT`,`E${n}-D-EXT`]:[`E${n}-D`];
+    return `<div class="axle"><div class="side4">${L.map(tire).join('')}</div><div class="bar"><span>EJE ${n}</span></div><div class="side4">${R.map(tire).join('')}</div></div>`};
+  const ax=(v.ejes||[]).map(axle);
+  const body=v.r?`<div class="front">▲ Adelante</div><div class="king">Enganche (quinta rueda)</div><div class="sp"></div>${ax.join('')}`
+    :`<div class="front">▲ Adelante</div><div class="cab">CABINA</div>${ax[0]||''}<div class="sp"></div>${ax.slice(1).join('')}`;
+  const reps=v.rep?`<div class="rep">Repuesto ${Array.from({length:v.rep},(_,k)=>tire('REP'+(k+1))).join('')}</div>`:'';
+  const filas=posiciones(v).map(p=>{const o=pos[p]||{};return `<tr><td>${esc(lab(p))}</td><td>${esc(o.serie)}</td><td>${esc([o.marca,o.medida].filter(Boolean).join(' '))}</td><td class="n">${o.mm!==''&&o.mm!=null?esc(o.mm)+' mm':''}</td><td>${esc(EST[o.estado||''])}</td><td class="n">${esc(fmtF(o.fecha))}</td></tr>`}).join('');
+  const ult=S.mov.filter(m=>m.vid===id).slice(0,8);
+  const conf=S.confirm==='veh:'+id;
+  return `<section>
+  <div class="head"><div><button class="btn sm" data-back>← Flota</button></div>
+   ${S.canWrite?(conf?`<div class="chips"><span class="sub">¿Eliminar vehículo? (el historial se mantiene)</span><button class="btn sm" data-delveh="${esc(id)}">Sí, eliminar</button><button class="btn sm" data-cancel>No</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Eliminar vehículo</button>`):''}</div>
+  <div style="margin-top:10px"><span class="plate" style="font-size:28px">${esc(v.patente)}</span></div>
+  <h2 style="margin-top:8px">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</h2><div class="sub">${esc(v.alias||'')} · ${posiciones(v).length} posiciones</div>
+  <div class="stage"><div class="card"><div class="truck"><div class="rails"></div>${body}${reps}</div>
+   <div class="legend">${['nuevo','rotado','reparado','revisar','ok'].map(k=>`<span><i style="background:var(--${k})"></i>${EST[k]}</span>`).join('')}<span><i style="border:2px dashed var(--mute)"></i>Sin neumático</span></div></div>
+   <div><p class="hint">${S.canWrite?'Toca uno o más neumáticos y elige la acción abajo. Para rotar, marca los dos neumáticos que se intercambian.':'Tienes acceso de solo lectura.'}</p>
+   <h3 style="font-size:20px;margin-top:14px">Últimos movimientos</h3>${ult.length?ult.map(evRow).join(''):'<p class="sub">Sin movimientos aún.</p>'}</div></div>
+  <div class="card" style="margin-top:16px"><h3 style="font-size:22px">Estado actual por posición</h3><div class="scroll"><table class="stack"><thead><tr><th>Posición</th><th>Serie</th><th>Marca / medida</th><th class="n">Profundidad</th><th>Estado</th><th class="n">Fecha</th></tr></thead><tbody>${filas}</tbody></table></div></div>
+  </section>`}
+function evRow(m){const a=ACC[m.accion]||{n:m.accion,c:'var(--ok)'};
+  const det=[(m.serieSale||m.destino)&&('sale '+[m.serieSale||'s/serie',m.marcaSale,m.medidaSale].filter(Boolean).join(' ')),m.motivo&&('motivo '+m.motivo),m.serieEntra&&('entra '+m.serieEntra),m.destino&&('→ '+m.destino),m.mm!==''&&m.mm!=null&&(m.mm+' mm'),m.km&&(Number(m.km).toLocaleString('es-CL')+' km')].filter(Boolean).join(' · ');
+  return `<div class="ev"><span class="tag" style="background:${a.c}">${esc(a.n)}</span><div><b>${esc(m.posDesc)}</b>${det?`<div class="meta">${esc(det)}</div>`:''}${m.obs?`<div class="meta">${esc(m.obs)}</div>`:''}</div><div class="meta" style="text-align:right">${esc(fmtF(m.fecha))}<br>${esc(nom(m.uid))}</div></div>`}
+function vHist(){
+  resolverNombres(S.mov.map(m=>m.uid));
+  const q=S.filtQ.toLowerCase();
+  const ms=S.mov.filter(m=>(!S.filtP||m.vid===S.filtP)&&(!q||[m.serieSale,m.serieEntra,m.obs,m.posDesc,m.destino].join(' ').toLowerCase().includes(q)));
+  const pats=[...new Set(S.mov.map(m=>m.vid))].sort();
+  return `<section class="card"><div class="head"><h2>Historial</h2><span class="sub">${ms.length} movimientos</span></div>
+  <div class="filt"><select id="fp" aria-label="Filtrar por patente"><option value="">Todas las patentes</option>${pats.map(p=>`<option value="${esc(p)}" ${S.filtP===p?'selected':''}>${esc(S.mov.find(m=>m.vid===p)?.patente||p)}</option>`).join('')}</select>
+  <input id="fq" placeholder="Buscar serie, destino, nota…" value="${esc(S.filtQ)}"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Patente</th><th>Acción</th><th>Posición</th><th>Detalle</th><th>Registró</th><th></th></tr></thead><tbody>
+  ${ms.map(m=>{const a=ACC[m.accion]||{n:m.accion,c:'var(--ok)'};const det=[(m.serieSale||m.destino)&&('sale '+[m.serieSale||'s/serie',m.marcaSale,m.medidaSale].filter(Boolean).join(' ')),m.motivo&&('motivo '+m.motivo),m.serieEntra&&('entra '+m.serieEntra),m.destino&&('→ '+m.destino),m.mm!==''&&m.mm!=null&&(m.mm+' mm'),m.km&&(Number(m.km).toLocaleString('es-CL')+' km'),m.obs].filter(Boolean).join(' · ');
+   const c=S.confirm==='mov:'+m.id;
+   return `<tr><td class="n">${esc(fmtF(m.fecha))}</td><td><b>${esc(m.patente)}</b></td><td><span class="tag" style="background:${a.c}">${esc(a.n)}</span></td><td>${esc(m.posDesc)}</td><td>${esc(det)}</td><td>${esc(nom(m.uid))}</td><td>${S.canWrite?(c?`<button class="btn sm" data-delmov="${esc(m.id)}">Eliminar</button> <button class="btn sm" data-cancel>No</button>`:`<button class="btn sm" data-askmov="${esc(m.id)}" aria-label="Eliminar movimiento">✕</button>`):''}</td></tr>`}).join('')}
+  </tbody></table></div>${ms.length?'':'<div class="empty">No hay movimientos con ese filtro.</div>'}
+  <p class="note">Eliminar un movimiento lo borra del historial, pero no deshace el cambio en el diagrama del vehículo.</p></section>`}
+function renderBar(){
+  const n=S.pick.size;const show=S.tab==='flota'&&S.sel&&S.canWrite&&n>0;
+  $('#bar').innerHTML=show?`<div class="bar-act"><b>${n} seleccionado${n>1?'s':''}</b>
+   <button class="btn sm" data-act="rotar" ${n===2?'':'disabled'} title="Marca exactamente 2">Rotar</button>
+   <button class="btn sm pri" data-act="cambiar">Cambiar</button><button class="btn sm" data-act="reparar">Reparar</button>
+   <button class="btn sm" data-act="retirar">Retirar</button><button class="btn sm" data-act="inspeccion">Inspección</button>
+   <button class="btn sm" data-clear>Limpiar</button></div>`:''}
+
+/* hoja de acción */
+function abrir(act){
+  const v=S.veh[S.sel];const ps=[...S.pick];const pos=v.pos||{};
+  const comun=`<div class="row2"><div><label for="ff">Fecha</label><input type="date" id="ff" name="fecha" value="${hoy()}" required></div><div><label for="fk">Kilometraje</label><input id="fk" name="km" inputmode="numeric" placeholder="Ej: 245300"></div></div>`;
+  let cuerpo='';
+  if(act==='rotar')cuerpo=`<p>Se intercambian:<br><b>${esc(lab(ps[0]))}</b> ${esc(pos[ps[0]]?.serie||'')}<br>⇅<br><b>${esc(lab(ps[1]))}</b> ${esc(pos[ps[1]]?.serie||'')}</p>`;
+  const DEST=['Reciclaje','Bodega','Reparación externa','Recauchaje','Desecho'];
+  const sale=(p,titulo)=>{const c=pos[p]||{};return `<fieldset class="fs out"><legend>${titulo} · ${esc(lab(p))}</legend>
+    <div class="row2"><div><label for="ss_${p}">Serie</label><input id="ss_${p}" name="ss_${p}" value="${esc(c.serie||'')}" placeholder="N° de serie o fuego"></div><div><label for="sd_${p}">Destino</label><select id="sd_${p}" name="sd_${p}">${DEST.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
+    <div class="row2"><div><label for="sm_${p}">Marca</label><input id="sm_${p}" name="sm_${p}" value="${esc(c.marca||'')}"></div><div><label for="sme_${p}">Medida</label><input id="sme_${p}" name="sme_${p}" value="${esc(c.medida||'')}"></div></div>
+    <div class="row2"><div><label for="smm_${p}">Profundidad (mm)</label><input id="smm_${p}" name="smm_${p}" inputmode="decimal" value="${esc(c.mm??'')}"></div><div><label for="smo_${p}">Motivo</label><select id="smo_${p}" name="smo_${p}">${['Desgaste','Pinchazo / daño','Rotura de flanco','Deformación','Edad','Otro'].map(o=>`<option>${o}</option>`).join('')}</select></div></div></fieldset>`};
+  if(act==='cambiar')cuerpo=ps.map(p=>sale(p,'Neumático que SALE')+`<fieldset class="fs in"><legend>Neumático que ENTRA · ${esc(lab(p))}</legend><label for="s_${p}">Serie</label><input id="s_${p}" name="s_${p}" placeholder="N° de serie o fuego"></fieldset>`).join('')+
+    `<div class="row2"><div><label for="fm">Marca (entra)</label><input id="fm" name="marca" placeholder="Ej: Michelin"></div><div><label for="fme">Medida (entra)</label><input id="fme" name="medida" placeholder="Ej: 295/80 R22.5"></div></div>`;
+  if(act==='retirar')cuerpo=`<p class="hint">La posición quedará sin neumático hasta que registres un cambio.</p>`+ps.map(p=>sale(p,'Neumático retirado')).join('');
+  if(act==='inspeccion')cuerpo=`<div class="row2"><div><label for="fmm">Profundidad (mm)</label><input id="fmm" name="mm" inputmode="decimal" placeholder="Ej: 9"></div><div><label for="fr">Resultado</label><select id="fr" name="res"><option>OK</option><option>Revisar</option></select></div></div>`;
+  if(act==='reparar')cuerpo=`<p class="hint">Se registra la reparación en ${ps.length} posición${ps.length>1?'es':''}.</p>`;
+  $('#modal').innerHTML=`<div class="ov" data-close><form class="sheet" id="fact" data-act="${act}"><h3>${ACC[act].n}</h3><p class="sub">${esc(v.patente)} · ${ps.map(p=>esc(lab(p))).join(', ')}</p>${cuerpo}${comun}
+   <label for="fo">Observación</label><textarea id="fo" name="obs" placeholder="Opcional"></textarea>
+   <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar</button></div></form></div>`;
+}
+async function guardar(act,fd){
+  const id=S.sel,v=S.veh[id],ps=[...S.pick],pos=v.pos||{};const g=k=>(fd.get(k)||'').toString().trim();
+  const fecha=g('fecha')||hoy(),km=g('km'),obs=g('obs');const base={vid:id,patente:v.patente,tipo:v.tipo,fecha,km,obs,uid:S.uid||'',ts:Date.now(),accion:act};
+  const np={},movs=[];
+  if(act==='rotar'){const[a,b]=ps,pa=norm(pos[a]||{}),pb=norm(pos[b]||{});
+    np[a]={...pb,estado:pb.estado==='vacio'?'vacio':'rotado',fecha};np[b]={...pa,estado:pa.estado==='vacio'?'vacio':'rotado',fecha};
+    movs.push({...base,posiciones:[a,b],posDesc:lab(a)+' ↔ '+lab(b),serieSale:pa.serie,serieEntra:pb.serie,marca:'',medida:'',mm:'',destino:''})}
+  for(const p of act==='rotar'?[]:ps){const cur=norm(pos[p]||{});const m={...base,posiciones:[p],posDesc:lab(p),serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''};
+    const salida=()=>({serieSale:g('ss_'+p),marcaSale:g('sm_'+p),medidaSale:g('sme_'+p),mmSale:g('smm_'+p),motivo:g('smo_'+p),destino:g('sd_'+p)});
+    if(act==='cambiar'){const s=g('s_'+p);np[p]=norm({serie:s,marca:g('marca'),medida:g('medida'),estado:'nuevo',fecha});Object.assign(m,salida(),{serieEntra:s,marca:g('marca'),medida:g('medida')})}
+    if(act==='reparar'){np[p]={...cur,estado:'reparado',fecha};m.serieSale=cur.serie}
+    if(act==='retirar'){np[p]=norm({estado:'vacio',fecha});Object.assign(m,salida())}
+    if(act==='inspeccion'){const mm=g('mm');np[p]={...cur,mm,estado:g('res')==='Revisar'?'revisar':'ok',fecha};Object.assign(m,{serieSale:cur.serie,mm,obs:[g('res'),obs].filter(Boolean).join(' · ')})}
+    m.ts=base.ts+movs.length;movs.push(m)}
+  await store.patchPos(id,np);for(const m of movs)await store.addMov(m);
+}
+
+/* eventos */
+document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
+  if(d.tab){S.tab=d.tab;S.confirm=null;render();return}
+  if(d.veh){S.sel=d.veh;S.pick.clear();S.confirm=null;render();window.scrollTo(0,0);return}
+  if('back' in d){S.sel=null;S.pick.clear();render();return}
+  if(d.p){S.pick.has(d.p)?S.pick.delete(d.p):S.pick.add(d.p);render();return}
+  if('clear' in d){S.pick.clear();render();return}
+  if(d.act&&t.tagName==='BUTTON'){abrir(d.act);return}
+  if('close' in d&&(e.target===t||t.tagName==='BUTTON')){$('#modal').innerHTML='';return}
+  if(d.tipo){const T=TIPOS[d.tipo];S.form={tipo:d.tipo,e:[...T.e],rep:T.rep,r:T.r?1:0};keepAdd();return}
+  if(d.ax){S.form.e[+d.ax]=+d.d;keepAdd();return}
+  if(d.axn){const f=S.form;if(+d.axn>0&&f.e.length<6)f.e.push(1);if(+d.axn<0&&f.e.length>1)f.e.pop();keepAdd();return}
+  if(d.askveh){S.confirm='veh:'+d.askveh;render();return}if(d.askmov){S.confirm='mov:'+d.askmov;render();return}
+  if('cancel' in d){S.confirm=null;render();return}
+  if(d.delveh){try{await store.delVeh(d.delveh);S.sel=null;S.confirm=null;toast('Vehículo eliminado');render()}catch(er){toast('No se pudo eliminar')}return}
+  if(d.delmov){try{await store.delMov(d.delmov);S.confirm=null;toast('Movimiento eliminado')}catch(er){toast('No se pudo eliminar')}return}
+});
+function keepAdd(){const pat=$('#pat')?.value||'',ali=$('#ali')?.value||'';render();if($('#pat'))$('#pat').value=pat;if($('#ali'))$('#ali').value=ali}
+document.addEventListener('change',e=>{if(e.target.id==='rep')S.form.rep=+e.target.value;if(e.target.id==='uni')S.form.r=+e.target.value;if(e.target.id==='fp'){S.filtP=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){S.filtQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('#fq');q.focus();q.setSelectionRange(pos,pos)}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='fadd'){const pat=f.pat.value.trim().toUpperCase(),id=pid(pat);if(!id){toast('Escribe la patente');return}
+    if(S.veh[id]){toast('Esa patente ya existe');return}
+    const o={patente:pat,tipo:S.form.tipo,ejes:[...S.form.e],rep:+S.form.rep,r:+S.form.r,alias:f.ali.value.trim(),pos:{},creado:Date.now(),uid:S.uid||''};
+    try{await store.saveVeh(id,o);S.sel=id;S.pick.clear();toast('Vehículo agregado');render()}catch(er){toast(er?.code==='invalid_argument'?'No tienes permiso para agregar':'No se pudo guardar')}return}
+  if(f.id==='fact'){const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Guardando…';
+    try{await guardar(f.dataset.act,new FormData(f));$('#modal').innerHTML='';S.pick.clear();toast('Registro guardado');render()}
+    catch(er){btn.disabled=false;btn.textContent='Guardar';toast(er?.code==='quota_exceeded'?'Se llenó la base de datos':er?.code==='invalid_argument'?'No tienes permiso para registrar':'No se pudo guardar, reintenta')}}
+});
+
+/* exportar */
+$('#xls').addEventListener('click',async()=>{
+  await resolverNombres(S.mov.map(m=>m.uid));
+  const movs=S.mov.slice().sort((a,b)=>a.ts-b.ts).map(m=>({'Fecha':fmtF(m.fecha),'Registrado el':new Date(m.ts).toLocaleString('es-CL'),'Patente':m.patente,'Tipo vehículo':TIPOS[m.tipo]?.n||m.tipo,'Acción':ACC[m.accion]?.n||m.accion,'Posición':m.posDesc,'Serie retirada':m.serieSale||'','Marca retirada':m.marcaSale||'','Medida retirada':m.medidaSale||'','Prof. retirada mm':num(m.mmSale),'Motivo retiro':m.motivo||'','Destino retirado':m.destino||'','Serie instalada':m.serieEntra||'','Marca instalada':m.marca||'','Medida instalada':m.medida||'','Profundidad mm (inspección)':num(m.mm),'Kilometraje':num(m.km),'Observación':m.obs||'','Registrado por':nom(m.uid)}));
+  const ret=S.mov.filter(m=>(m.accion==='cambiar'||m.accion==='retirar')).slice().sort((a,b)=>a.ts-b.ts).map(m=>({'Fecha':fmtF(m.fecha),'Patente':m.patente,'Posición':m.posDesc,'Serie':m.serieSale||'','Marca':m.marcaSale||'','Medida':m.medidaSale||'','Profundidad mm':num(m.mmSale),'Motivo':m.motivo||'','Destino':m.destino||'','Kilometraje':num(m.km),'Acción':ACC[m.accion]?.n||m.accion,'Observación':m.obs||'','Registrado por':nom(m.uid)}));
+  const est=[],vehs=[];Object.values(S.veh).sort((a,b)=>a.patente.localeCompare(b.patente)).forEach(v=>{
+    vehs.push({'Patente':v.patente,'Tipo':TIPOS[v.tipo]?.n||v.tipo,'Nota':v.alias||'','Ejes':(v.ejes||[]).length,'Neumáticos':posiciones(v).filter(p=>!p.startsWith('REP')).length,'Repuestos':v.rep||0});
+    posiciones(v).forEach(p=>{const o=(v.pos||{})[p]||{};est.push({'Patente':v.patente,'Tipo':TIPOS[v.tipo]?.n||v.tipo,'Posición':lab(p),'Serie':o.serie||'','Marca':o.marca||'','Medida':o.medida||'','Profundidad mm':o.mm||'','Estado':EST[o.estado||''],'Última fecha':fmtF(o.fecha)})})});
+  const nombre='Neumaticos_'+hoy();let data,fn;
+  if(window.XLSX){const wb=XLSX.utils.book_new();[['Movimientos',movs],['Neumaticos retirados',ret],['Estado actual',est],['Vehiculos',vehs]].forEach(([n,r])=>{const ws=XLSX.utils.json_to_sheet(r.length?r:[{}]);ws['!cols']=Object.keys(r[0]||{}).map(k=>({wch:Math.max(10,k.length+2)}));if(r.length)ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,n)});
+    data=new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}));fn=nombre+'.xlsx'}
+  else{const cols=Object.keys(movs[0]||{Fecha:''});data='﻿'+[cols.join(';'),...movs.map(r=>cols.map(c=>'"'+String(r[c]??'').replace(/"/g,'""')+'"').join(';'))].join('\n');fn=nombre+'.csv'}
+  const blob=new Blob([data],{type:fn.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Excel descargado')
+});
+
+/* inicio */
+let unsubs=[];
+const online=()=>sync(navigator.onLine?'on':'',navigator.onLine?'En línea · compartido con el equipo':'Sin señal: lo que registres se sube al volver la conexión');
+addEventListener('online',online);addEventListener('offline',online);
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  if(!u){S.uid=null;S.veh={};S.mov=[];S.sel=null;$('#login').hidden=false;$('#salir').hidden=true;sync('','Sin sesión');render();return}
+  S.uid=u.email;$('#login').hidden=true;$('#salir').hidden=false;sync('','Conectando…');
+  const err=er=>sync('off',er?.code==='permission-denied'?'Tu correo ('+u.email+') no está autorizado. Pide que lo agreguen.':'Se perdió la conexión; recarga la página');
+  unsubs.push(store.subVeh((o,md)=>{S.veh=o;if(S.sel&&!o[S.sel])S.sel=null;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
+  unsubs.push(store.subMov((l,md)=>{S.mov=l;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
+});
+$('#flog').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();const m=$('#lmsg');m.textContent='Entrando…';
+  try{await signInWithEmailAndPassword(auth,$('#le').value.trim(),$('#lp').value);m.textContent='';$('#lp').value=''}
+  catch(er){m.textContent=er?.code==='auth/network-request-failed'?'Sin conexión. Para entrar la primera vez necesitas señal.':'Correo o clave incorrectos.'}});
+$('#lolv').addEventListener('click',async()=>{const em=$('#le').value.trim(),m=$('#lmsg');if(!em){m.textContent='Escribe tu correo primero.';return}
+  try{await sendPasswordResetEmail(auth,em);m.textContent='Te enviamos un correo para crear una clave nueva (revisa spam).'}catch(er){m.textContent='No se pudo enviar el correo.'}});
+$('#salir').addEventListener('click',()=>signOut(auth));
+render();
+}
+</script>
+</body>
+</html>
