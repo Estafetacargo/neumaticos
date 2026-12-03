@@ -97,7 +97,7 @@ td.n{text-align:right;white-space:nowrap}
 .hero{background:#15191C;color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
 .hero .plate{font-size:38px;border:3px solid var(--acc);border-radius:8px;padding:0 12px;line-height:1.15}
 .st3{position:relative;height:470px;perspective:1100px;perspective-origin:50% 30%;overflow:hidden;background:light-dark(#D5DADF,#1A1F24);border-radius:12px}
-.sc3{position:absolute;left:50%;top:-10px;width:300px;height:520px;margin-left:-150px;transform-style:preserve-3d;transition:transform .5s ease}
+.sc3{position:absolute;left:50%;top:-10px;width:300px;height:520px;margin-left:-150px;scale:.9;transform-style:preserve-3d;transition:transform .5s ease}
 .f{position:absolute;transform-style:preserve-3d}
 @media(max-width:600px){.st3{height:420px}.sc3{scale:.78;top:-40px}}
 .t3{position:absolute;width:30px;height:72px;padding:0;border:0;background:none;appearance:none;overflow:visible;cursor:pointer;transform-style:preserve-3d}
@@ -230,7 +230,7 @@ function view3D(v){
     `<div class="f" style="left:${x}px;top:${y+l}px;width:${w}px;height:${hh}px;background:${c[3]||c[2]};${o}transform:translateZ(${b}px) rotateX(90deg)"></div>`};
   const rail=['#8A939B','#6E777F','#5E666D'];const y0=v.r?40:70,y1=(ys[n-1]||300)+50;
   let g=box(118,y0,10,y1-y0,14,34,rail)+box(172,y0,10,y1-y0,14,34,rail);
-  ys.forEach(y=>{g+=box(64,y-4,172,8,8,36,rail)});
+  ys.forEach(y=>{g+=box(66,y-4,168,8,8,36,rail)});
   if(v.r)g+=box(96,y0,108,16,10,40,rail)+box(122,y0+20,56,56,4,48,['#4C545B','#3C434A','#3C434A']);
   else g+=box(92,0,116,92,96,40,['#2A3036','#1F2429','#3A6E8F','#1F2429'])+box(98,6,104,10,14,136,['#FF6A13','#E35A0C','#FF7F35']);
   const ring={nuevo:'#0F7B8A',rotado:'#3B6FD6',reparado:'#8A5CD6',revisar:'#F2A900',ok:'#5B6670',inicial:'#5B6670'};
@@ -244,8 +244,8 @@ function view3D(v){
       return `<div class="f" style="left:0;top:21px;width:30px;height:30px;background:${sh[k]};transform:translateZ(36px) rotateX(${a}deg) translateZ(33px)"></div>`}).join('');
     return `<button class="t3" data-p="${p}" aria-label="${lb}" aria-pressed="${on}" style="${at}"><div class="f" style="left:0;${disc}"></div><div class="f" style="left:30px;${disc}"></div>${sl}</button>`};
   ej.forEach((d,i)=>{const k=i+1,y=ys[i];
-    if(d){g+=tire(`E${k}-I-EXT`,54,y)+tire(`E${k}-I-INT`,86,y)+tire(`E${k}-D-INT`,184,y)+tire(`E${k}-D-EXT`,216,y)}
-    else{g+=tire(`E${k}-I`,62,y)+tire(`E${k}-D`,208,y)}});
+    if(d){g+=tire(`E${k}-I-EXT`,66,y)+tire(`E${k}-I-INT`,99,y)+tire(`E${k}-D-INT`,201,y)+tire(`E${k}-D-EXT`,234,y)}
+    else{g+=tire(`E${k}-I`,66,y)+tire(`E${k}-D`,234,y)}});
   const flat=S.tilt===0;
   return `<div class="st3"><div class="sc3" style="transform:rotateX(${S.tilt}deg) rotateZ(${S.rot}deg)">
     <div class="f" style="left:-150px;top:-120px;width:600px;height:760px;background-color:light-dark(#DDE2E6,#20262B);background-image:linear-gradient(light-dark(#C9CFD5,#2C343A) 1px,transparent 1px),linear-gradient(90deg,light-dark(#C9CFD5,#2C343A) 1px,transparent 1px);background-size:40px 40px"></div>
