@@ -17,9 +17,9 @@
    COLOUR and TYPE: goma #2b2f33, hormigón claro, naranjo de seguridad #f2591d; Barlow Condensed + Barlow
    LAYOUT: flota a la izquierda, diagrama al centro; en celular se apila */
 :root{color-scheme:light dark;
---bg:light-dark(#f1f0ec,#141719);--card:light-dark(#ffffff,#1d2124);--ink:light-dark(#1b1f22,#eceae4);--mute:light-dark(#5d646a,#9aa1a6);
---line:light-dark(#dcd9d1,#2e3438);--acc:#f2591d;--accInk:#fff;--rub:light-dark(#2b2f33,#3a4045);--chas:light-dark(#c9c6bd,#3b4146);
---nuevo:#1f9d6b;--rotado:#2f7fd8;--reparado:#8a5cd6;--revisar:#e0a100;--vacio:transparent;--ok:#5b6670}
+--bg:light-dark(#E4E7EA,#121518);--card:light-dark(#ffffff,#1C2126);--ink:light-dark(#15191C,#EEF0F2);--mute:light-dark(#56606A,#9AA3AB);
+--line:light-dark(#D4D9DD,#2E353B);--acc:#FF6A13;--accInk:#fff;--rub:light-dark(#2A3036,#3A4046);--chas:light-dark(#B9C0C6,#3B4146);
+--nuevo:#0F7B8A;--rotado:#3B6FD6;--reparado:#8a5cd6;--revisar:#F2A900;--vacio:transparent;--ok:#5b6670}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
@@ -28,8 +28,8 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-h
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{padding:16px max(4vw,14px) 10px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-header h1{font-size:30px}
+header{padding:14px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#15191C;color:#fff}
+header h1{font-size:30px;color:#fff}header .sync{color:#C9CED3}header .btn:not(.pri){background:transparent;color:#fff;border-color:#4A535B}
 .sync{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--revisar)}.dot.on{background:var(--nuevo)}.dot.off{background:#c33}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
@@ -39,7 +39,7 @@ header h1{font-size:30px}
 .tabs{display:flex;gap:6px;padding:10px max(4vw,14px) 0}
 .tabs button{min-height:44px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mute)}
 .tabs button.on{color:var(--ink);border-color:var(--acc)}
-main{padding:14px max(4vw,14px) 120px;max-width:1240px;margin:0 auto}
+main{padding:14px max(4vw,14px) 260px;max-width:1240px;margin:0 auto}
 .grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.grid.det .side{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -62,7 +62,7 @@ textarea{min-height:64px}
 .sub{color:var(--mute);font-size:14px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:18px;margin-top:14px}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}}
-.truck{position:relative;margin:0 auto;width:min(100%,300px);min-height:470px;display:flex;flex-direction:column;align-items:center;padding:12px 0 16px}
+.truck{position:relative;margin:0 auto;width:min(100%,320px);min-height:500px;display:flex;flex-direction:column;align-items:center;padding:12px 0 16px}
 .rails{position:absolute;top:56px;bottom:56px;left:50%;width:70px;transform:translateX(-50%);border-left:10px solid var(--chas);border-right:10px solid var(--chas)}
 .cab{position:relative;width:150px;height:70px;border-radius:18px 18px 6px 6px;background:var(--chas);display:grid;place-items:center;font:700 13px "Barlow Condensed";letter-spacing:.08em;color:var(--mute);z-index:1}
 .cab::after{content:"";position:absolute;top:8px;left:14px;right:14px;height:16px;border-radius:8px;background:light-dark(#9fb6c4,#2c3e4a)}
@@ -70,16 +70,16 @@ textarea{min-height:64px}
 .front{font:600 12px Barlow;color:var(--mute);margin-bottom:4px}
 .sp{flex:1;min-height:30px}
 .axle{position:relative;z-index:1;display:flex;align-items:center;gap:4px;margin:6px 0}
-.axle .bar{width:64px;height:8px;background:var(--chas);border-radius:4px;display:grid;place-items:center;font:700 11px "Barlow Condensed";color:var(--mute)}
+.axle .bar{width:70px;height:8px;background:var(--chas);border-radius:4px;display:grid;place-items:center;font:700 11px "Barlow Condensed";color:var(--mute)}
 .axle .bar span{background:var(--card);padding:0 4px;border-radius:4px;line-height:14px}
 .side4{display:flex;gap:4px}
-.t{width:32px;height:62px;border-radius:9px;border:0;padding:0;position:relative;background:var(--rub);
+.t{width:38px;height:76px;border-radius:10px;border:0;padding:0;position:relative;background:var(--rub);
 background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,255,255,.12) 6px 8px);display:grid;place-items:center;transition:transform .12s}
-.t::before{content:"";position:absolute;inset:auto 5px 5px 5px;height:6px;border-radius:3px;background:var(--st,transparent)}
-.t span{font:700 10px "Barlow Condensed";color:#fff;writing-mode:vertical-rl;opacity:.8}
+.t::before{content:"";position:absolute;inset:auto 4px 4px 4px;height:8px;border-radius:4px;background:var(--st,transparent)}
+.t span{font:700 11px "Barlow Condensed";color:#fff;writing-mode:vertical-rl;opacity:.85}
 .t.s-nuevo{--st:var(--nuevo)}.t.s-rotado{--st:var(--rotado)}.t.s-reparado{--st:var(--reparado)}.t.s-revisar{--st:var(--revisar)}.t.s-ok{--st:var(--ok)}.t.s-inicial{--st:var(--ok)}
 .t.s-vacio{background:none;border:2px dashed var(--mute)}.t.s-vacio span{color:var(--mute)}
-.t.on{outline:3px solid var(--acc);outline-offset:2px;transform:scale(1.06)}
+.t.on{outline:4px solid var(--acc);outline-offset:3px}
 .rep{position:relative;z-index:1;display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -90,8 +90,20 @@ th{font-size:12px;color:var(--mute);font-weight:600}
 td.n{text-align:right;white-space:nowrap}
 .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
 .scroll{overflow-x:auto}
-.bar-act{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
-.bar-act b{margin-right:auto;font-size:14px}
+.bar-act{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:760px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:12px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(21,25,28,.22);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bar-act .bt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:700 20px "Barlow Condensed",sans-serif}
+.bar-act .btn{min-height:52px;font-size:16px;border-radius:12px;border-width:2px}.bar-act .danger{color:#B3261E}
+@media(max-width:440px){.bar-act{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hero{background:#15191C;color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.hero .plate{font-size:38px;border:3px solid var(--acc);border-radius:8px;padding:0 12px;line-height:1.15}
+.st3{position:relative;height:470px;perspective:1100px;perspective-origin:50% 30%;overflow:hidden;background:light-dark(#D5DADF,#1A1F24);border-radius:12px}
+.sc3{position:absolute;left:50%;top:-10px;width:300px;height:520px;margin-left:-150px;transform-style:preserve-3d;transition:transform .5s ease}
+.f{position:absolute;transform-style:preserve-3d}
+@media(max-width:600px){.st3{height:420px}.sc3{scale:.78;top:-40px}}
+.t3{position:absolute;width:30px;height:72px;padding:0;border:0;background:none;appearance:none;overflow:visible;cursor:pointer;transform-style:preserve-3d}
+.t3.vac{border:2px dashed var(--mute);border-radius:8px;box-sizing:border-box}
+.ctl3{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:48px;height:48px;border-radius:24px;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2);display:grid;place-items:center}
 .ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 .sheet h3{font-size:26px}
@@ -104,7 +116,7 @@ td.n{text-align:right;white-space:nowrap}
 .ev{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start}
 .ev .meta{font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){.t{transition:none}}
+@media(prefers-reduced-motion:reduce){.t,.sc3{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -145,7 +157,8 @@ const TIPOS={
 };
 const ACC={inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
 const EST={inicial:'Carga inicial',nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
-const S={veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null};
+const S={veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null,td:false,rot:-32,tilt:58};
+try{S.td=localStorage.getItem('neum3d')==='1'}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -205,6 +218,40 @@ function fAgregar(){const f=S.form;
   <div><label for="uni">Unidad</label><select id="uni" name="uni"><option value="0" ${f.r?'':'selected'}>Con cabina</option><option value="1" ${f.r?'selected':''}>Rampla / remolque</option></select></div></div>
   <label for="ali">Nombre o nota (opcional)</label><input id="ali" name="ali" placeholder="Ej: Rampla 07 · Santiago">
   <div class="acts"><button class="btn pri" type="submit">Agregar</button></div></form>`}
+function view3D(v){
+  const pos=v.pos||{},ej=v.ejes||[],n=ej.length;
+  const ys=ej.map((_,i)=>(!v.r&&i===0)?130:420-(n-1-i)*92);
+  const box=(x,y,w,l,hh,b,c)=>{const o='transform-origin:0 0;';
+    return `<div class="f" style="left:${x}px;top:${y}px;width:${w}px;height:${l}px;background:${c[0]};transform:translateZ(${b+hh}px)"></div>`+
+    `<div class="f" style="left:${x}px;top:${y}px;width:${hh}px;height:${l}px;background:${c[1]};${o}transform:translateZ(${b}px) rotateY(-90deg)"></div>`+
+    `<div class="f" style="left:${x+w}px;top:${y}px;width:${hh}px;height:${l}px;background:${c[1]};${o}transform:translateZ(${b}px) rotateY(-90deg)"></div>`+
+    `<div class="f" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;background:${c[2]};${o}transform:translateZ(${b}px) rotateX(90deg)"></div>`+
+    `<div class="f" style="left:${x}px;top:${y+l}px;width:${w}px;height:${hh}px;background:${c[3]||c[2]};${o}transform:translateZ(${b}px) rotateX(90deg)"></div>`};
+  const rail=['#8A939B','#6E777F','#5E666D'];const y0=v.r?40:70,y1=(ys[n-1]||300)+50;
+  let g=box(118,y0,10,y1-y0,14,34,rail)+box(172,y0,10,y1-y0,14,34,rail);
+  ys.forEach(y=>{g+=box(64,y-4,172,8,8,36,rail)});
+  if(v.r)g+=box(96,y0,108,16,10,40,rail)+box(122,y0+20,56,56,4,48,['#4C545B','#3C434A','#3C434A']);
+  else g+=box(92,0,116,92,96,40,['#2A3036','#1F2429','#3A6E8F','#1F2429'])+box(98,6,104,10,14,136,['#FF6A13','#E35A0C','#FF7F35']);
+  const ring={nuevo:'#0F7B8A',rotado:'#3B6FD6',reparado:'#8A5CD6',revisar:'#F2A900',ok:'#5B6670',inicial:'#5B6670'};
+  const tire=(p,cx,y)=>{const o=pos[p]||{},on=S.pick.has(p),lb=esc(lab(p))+(on?' (marcado)':'');
+    const at=`left:${cx-15}px;top:${y-36}px`;
+    if(o.estado==='vacio')return `<button class="t3 vac" data-p="${p}" aria-label="${lb}" aria-pressed="${on}" style="${at}${on?';border-color:#FF6A13':''}"></button>`;
+    const rim=on?'#FF6A13':(ring[o.estado]||'#2A3036');
+    const disc=`width:72px;height:72px;top:0;border-radius:50%;box-sizing:border-box;border:6px solid ${rim};background:radial-gradient(circle,#D7DCE0 0 22%,#9AA3AB 23% 30%,#262B30 31% 100%);transform-origin:0 0;transform:rotateY(-90deg)`;
+    const sh=on?['#FF8A47','#F07024','#D85E14','#C4520F']:['#4A5158','#3A4046','#2E3338','#25292D'];
+    const sl=[0,45,90,135,180,225,270,315].map(a=>{const k=a===0?0:(a===45||a===315)?1:(a===90||a===270)?2:3;
+      return `<div class="f" style="left:0;top:21px;width:30px;height:30px;background:${sh[k]};transform:translateZ(36px) rotateX(${a}deg) translateZ(33px)"></div>`}).join('');
+    return `<button class="t3" data-p="${p}" aria-label="${lb}" aria-pressed="${on}" style="${at}"><div class="f" style="left:0;${disc}"></div><div class="f" style="left:30px;${disc}"></div>${sl}</button>`};
+  ej.forEach((d,i)=>{const k=i+1,y=ys[i];
+    if(d){g+=tire(`E${k}-I-EXT`,54,y)+tire(`E${k}-I-INT`,86,y)+tire(`E${k}-D-INT`,184,y)+tire(`E${k}-D-EXT`,216,y)}
+    else{g+=tire(`E${k}-I`,62,y)+tire(`E${k}-D`,208,y)}});
+  const flat=S.tilt===0;
+  return `<div class="st3"><div class="sc3" style="transform:rotateX(${S.tilt}deg) rotateZ(${S.rot}deg)">
+    <div class="f" style="left:-150px;top:-120px;width:600px;height:760px;background-color:light-dark(#DDE2E6,#20262B);background-image:linear-gradient(light-dark(#C9CFD5,#2C343A) 1px,transparent 1px),linear-gradient(90deg,light-dark(#C9CFD5,#2C343A) 1px,transparent 1px);background-size:40px 40px"></div>
+    ${g}</div>
+    <div class="ctl3"><button class="rb" data-rot="-45" aria-label="Girar a la izquierda"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
+    <button class="btn sm" data-flat style="border-radius:22px">${flat?'Vista 3D':'Vista desde arriba'}</button>
+    <button class="rb" data-rot="45" aria-label="Girar a la derecha"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg></button></div></div>`}
 function vDetalle(id,v){
   const pos=v.pos||{};const st=p=>(pos[p]||{}).estado||'';
   const tire=p=>`<button class="t s-${st(p)} ${S.pick.has(p)?'on':''}" data-p="${p}" aria-label="${esc(lab(p))}" aria-pressed="${S.pick.has(p)}"><span>${corto(p)}</span></button>`;
@@ -220,9 +267,9 @@ function vDetalle(id,v){
   return `<section>
   <div class="head"><div><button class="btn sm" data-back>← Flota</button></div>
    ${S.canWrite?(conf?`<div class="chips"><span class="sub">¿Eliminar vehículo? (el historial se mantiene)</span><button class="btn sm" data-delveh="${esc(id)}">Sí, eliminar</button><button class="btn sm" data-cancel>No</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Eliminar vehículo</button>`):''}</div>
-  <div style="margin-top:10px"><span class="plate" style="font-size:28px">${esc(v.patente)}</span></div>
-  <h2 style="margin-top:8px">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</h2><div class="sub">${esc(v.alias||'')} · ${posiciones(v).length} posiciones</div>
-  <div class="stage"><div class="card"><div class="truck"><div class="rails"></div>${body}${reps}</div>
+  <div class="hero"><span class="plate">${esc(v.patente)}</span><div style="text-align:right"><div style="font:700 22px 'Barlow Condensed',sans-serif">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</div><div style="font-size:14px;color:#C9CED3">${esc(v.alias||'')} ${posiciones(v).length} posiciones</div></div></div>
+  <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span><button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button></div>
+   ${S.td?view3D(v)+reps:`<div class="truck"><div class="rails"></div>${body}${reps}</div>`}
    <div class="legend">${['nuevo','rotado','reparado','revisar','ok'].map(k=>`<span><i style="background:var(--${k})"></i>${EST[k]}</span>`).join('')}<span><i style="border:2px dashed var(--mute)"></i>Sin neumático</span></div></div>
    <div><p class="hint">${S.canWrite?'Toca uno o más neumáticos y elige la acción abajo. Para rotar, marca los dos neumáticos que se intercambian.':'Tienes acceso de solo lectura.'}</p>
    <h3 style="font-size:20px;margin-top:14px">Últimos movimientos</h3>${ult.length?ult.map(evRow).join(''):'<p class="sub">Sin movimientos aún.</p>'}</div></div>
@@ -247,12 +294,13 @@ function vHist(){
   <p class="note">Eliminar un movimiento lo borra del historial, pero no deshace el cambio en el diagrama del vehículo.</p></section>`}
 function renderBar(){
   const n=S.pick.size;const show=S.tab==='flota'&&S.sel&&S.canWrite&&n>0;
-  $('#bar').innerHTML=show?`<div class="bar-act"><b>${n} seleccionado${n>1?'s':''}</b>
-   <button class="btn sm pri" data-act="inicial">Registrar actual</button>
-   <button class="btn sm" data-act="rotar" ${n===2?'':'disabled'} title="Marca exactamente 2">Rotar</button>
-   <button class="btn sm" data-act="cambiar">Cambiar</button><button class="btn sm" data-act="reparar">Reparar</button>
-   <button class="btn sm" data-act="retirar">Retirar</button><button class="btn sm" data-act="inspeccion">Inspección</button>
-   <button class="btn sm" data-clear>Limpiar</button></div>`:''}
+  $('#bar').innerHTML=show?`<div class="bar-act"><div class="bt"><span>${n} neumático${n>1?'s':''} marcado${n>1?'s':''}</span><button class="btn" data-clear style="min-height:40px;border:0;background:none;color:var(--mute);font-size:15px">Limpiar</button></div>
+   <button class="btn pri" data-act="inicial">Registrar actual</button>
+   <button class="btn" data-act="rotar" ${n===2?'':'disabled'} title="Marca exactamente 2">Rotar</button>
+   <button class="btn" data-act="cambiar">Cambiar</button>
+   <button class="btn" data-act="inspeccion">Inspección</button>
+   <button class="btn" data-act="reparar">Reparar</button>
+   <button class="btn danger" data-act="retirar">Retirar</button></div>`:''}
 
 /* hoja de acción */
 function abrir(act){
@@ -301,6 +349,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(d.veh){S.sel=d.veh;S.pick.clear();S.confirm=null;render();window.scrollTo(0,0);return}
   if('back' in d){S.sel=null;S.pick.clear();render();return}
   if(d.p){S.pick.has(d.p)?S.pick.delete(d.p):S.pick.add(d.p);render();return}
+  if('td' in d){S.td=!S.td;try{localStorage.setItem('neum3d',S.td?'1':'0')}catch(e){}render();return}
+  if(d.rot){S.rot+=+d.rot;const sc=$('.sc3');if(sc)sc.style.transform=`rotateX(${S.tilt}deg) rotateZ(${S.rot}deg)`;return}
+  if('flat' in d){const f=S.tilt!==0;S.tilt=f?0:58;S.rot=f?0:-32;const sc=$('.sc3');if(sc)sc.style.transform=`rotateX(${S.tilt}deg) rotateZ(${S.rot}deg)`;t.textContent=f?'Vista 3D':'Vista desde arriba';return}
   if('clear' in d){S.pick.clear();render();return}
   if(d.act&&t.tagName==='BUTTON'){abrir(d.act);return}
   if('close' in d&&(e.target===t||t.tagName==='BUTTON')){$('#modal').innerHTML='';return}
