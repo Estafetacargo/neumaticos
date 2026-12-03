@@ -22,7 +22,7 @@
 --nuevo:#1f9d6b;--rotado:#2f7fd8;--reparado:#8a5cd6;--revisar:#e0a100;--vacio:transparent;--ok:#5b6670}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [hidden]{display:none!important}
-   *{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -77,7 +77,7 @@ textarea{min-height:64px}
 background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,255,255,.12) 6px 8px);display:grid;place-items:center;transition:transform .12s}
 .t::before{content:"";position:absolute;inset:auto 5px 5px 5px;height:6px;border-radius:3px;background:var(--st,transparent)}
 .t span{font:700 10px "Barlow Condensed";color:#fff;writing-mode:vertical-rl;opacity:.8}
-.t.s-nuevo{--st:var(--nuevo)}.t.s-rotado{--st:var(--rotado)}.t.s-reparado{--st:var(--reparado)}.t.s-revisar{--st:var(--revisar)}.t.s-ok{--st:var(--ok)}
+.t.s-nuevo{--st:var(--nuevo)}.t.s-rotado{--st:var(--rotado)}.t.s-reparado{--st:var(--reparado)}.t.s-revisar{--st:var(--revisar)}.t.s-ok{--st:var(--ok)}.t.s-inicial{--st:var(--ok)}
 .t.s-vacio{background:none;border:2px dashed var(--mute)}.t.s-vacio span{color:var(--mute)}
 .t.on{outline:3px solid var(--acc);outline-offset:2px;transform:scale(1.06)}
 .rep{position:relative;z-index:1;display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
@@ -127,7 +127,7 @@ td.n{text-align:right;white-space:nowrap}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,query,orderBy,limit,onSnapshot,setDoc,addDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,query,orderBy,limit,onSnapshot,setDoc,addDoc,deleteDoc,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const fbApp=initializeApp({apiKey:"AIzaSyDS0rNDmQRvO5Bx6etUQQeCpKIi-XFd5xA",authDomain:"control-neumaticos-estafeta.firebaseapp.com",projectId:"control-neumaticos-estafeta",storageBucket:"control-neumaticos-estafeta.firebasestorage.app",messagingSenderId:"332719882893",appId:"1:332719882893:web:e11893f326bca0908918c4"});
 const auth=getAuth(fbApp);
 const fdb=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -143,8 +143,8 @@ const TIPOS={
  rampla3s:{n:'Rampla 3 ejes súper single',e:[0,0,0],rep:1,r:1},
  otro:{n:'Personalizado',e:[0,1],rep:0}
 };
-const ACC={rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
-const EST={nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
+const ACC={inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
+const EST={inicial:'Carga inicial',nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
 const S={veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,7 +190,7 @@ function vFlota(){
   const list=vs.length?vs.map(([id,v])=>`<button class="vrow ${S.sel===id?'on':''}" data-veh="${esc(id)}"><span class="plate">${esc(v.patente)}</span><span><b>${esc(TIPOS[v.tipo]?.n||'Vehículo')}</b><small>${esc(v.alias||'')} ${posiciones(v).filter(p=>!p.startsWith('REP')).length} neumáticos</small></span></button>`).join('')
    :`<div class="empty">Todavía no hay vehículos. Agrega el primero abajo.</div>`;
   const side=`<section class="side"><div class="card"><h3 style="font-size:22px">Vehículos (${vs.length})</h3><div class="vlist">${list}</div></div>
-   ${S.canWrite?`<div class="card" style="margin-top:14px">${fAgregar()}</div>`:''}</section>`;
+   ${S.canWrite?`<div class="card" style="margin-top:14px">${fAgregar()}</div><div class="card" style="margin-top:14px"><h3 style="font-size:22px">Carga masiva</h3><p class="sub">Sube la planilla de carga con vehículos y neumáticos actuales. Se revisa antes de guardar.</p><label class="btn" for="fimp" style="display:inline-flex;align-items:center;margin:8px 0 0">Importar planilla Excel</label><input type="file" id="fimp" accept=".xlsx,.xls" hidden></div>`:''}</section>`;
   const v=S.sel&&S.veh[S.sel];
   const det=v?vDetalle(S.sel,v):`<section class="card empty"><h2 style="font-size:28px;color:var(--ink)">Elige un vehículo</h2><p>Toca una patente para ver su diagrama de neumáticos y registrar rotaciones, cambios o retiros.</p></section>`;
   return `<div class="grid ${v?'det':''}">${side}${det}</div>`;
@@ -335,6 +335,59 @@ $('#xls').addEventListener('click',async()=>{
   const blob=new Blob([data],{type:fn.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Excel descargado')
 });
+
+
+/* importación masiva desde Excel */
+const normTxt=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const TIPO_BY_NAME=Object.fromEntries(Object.entries(TIPOS).map(([k,t])=>[normTxt(t.n),k]));
+const posMap=v=>{const m={};posiciones(v).forEach(p=>{m[normTxt(lab(p))]=p;m[normTxt(p)]=p});return m};
+const fechaX=x=>{if(x===''||x==null)return '';if(typeof x==='number'&&x>20000&&x<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(x)*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}if(x instanceof Date&&!isNaN(x))return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+  const s=String(x).trim();let m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:''};
+function leerPlanilla(wb){
+  const hoja=n=>{const k=wb.SheetNames.find(s=>normTxt(s)===n);return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{defval:'',raw:true}):null};
+  const col=(r,n)=>{const k=Object.keys(r).find(x=>normTxt(x).startsWith(n));return k===undefined?'':r[k]};
+  const txt=(r,n)=>String(col(r,n)??'').trim();
+  const hv=hoja('vehiculos'),hn=hoja('neumaticos'),errs=[],avisos=[],veh={},tires=[],usado={};
+  if(!hv&&!hn)errs.push('La planilla no tiene las hojas "Vehiculos" y "Neumaticos". Usa la plantilla de carga.');
+  (hv||[]).forEach((r,i)=>{const f=i+2,pat=txt(r,'patente').toUpperCase();if(!pat)return;const id=pid(pat);
+    if(veh[id]){errs.push(`Vehículos fila ${f}: la patente ${pat} está repetida`);return}
+    const tk=TIPO_BY_NAME[normTxt(col(r,'tipo'))];if(!tk){errs.push(`Vehículos fila ${f}: tipo "${txt(r,'tipo')}" no válido`);return}
+    const T=TIPOS[tk];let ejes=[...T.e],ru=T.r?1:0;
+    if(tk==='otro'){const e=txt(r,'ejes').toUpperCase().replace(/[^SD]/g,'').split('');
+      if(!e.length||e.length>6){errs.push(`Vehículos fila ${f}: en "Ejes" escribe S o D por eje (ej. S,D,D)`);return}
+      ejes=e.map(x=>x==='D'?1:0);const u=normTxt(col(r,'unidad'));ru=u.startsWith('rampla')||u.startsWith('remolque')?1:0}
+    const rq=txt(r,'repuestos'),rep=rq===''?T.rep:Math.max(0,Math.min(2,parseInt(rq)||0));
+    if(S.veh[id])avisos.push(`${pat} ya existe en la app: se mantiene su configuración y solo se cargan sus neumáticos`);
+    veh[id]={patente:pat,tipo:tk,ejes,rep,r:ru,alias:txt(r,'nota')}});
+  (hn||[]).forEach((r,i)=>{const f=i+2,pat=txt(r,'patente').toUpperCase(),pt=txt(r,'posicion');if(!pat&&!pt)return;
+    const id=pid(pat),v=S.veh[id]||veh[id];
+    if(!v){errs.push(`Neumáticos fila ${f}: la patente ${pat||'(vacía)'} no está en la hoja Vehículos ni en la app`);return}
+    const p=posMap(v)[normTxt(pt)];if(!p){errs.push(`Neumáticos fila ${f}: la posición "${pt}" no existe en ${pat} (${TIPOS[v.tipo]?.n||v.tipo})`);return}
+    const key=id+'|'+p;if(usado[key]){errs.push(`Neumáticos fila ${f}: ${pat} ${lab(p)} está repetida (también en fila ${usado[key]})`);return}usado[key]=f;
+    const serie=txt(r,'serie');if(!serie)avisos.push(`Neumáticos fila ${f}: ${pat} ${lab(p)} sin número de serie`);
+    tires.push({id,p,o:norm({serie,marca:txt(r,'marca'),medida:txt(r,'medida'),mm:txt(r,'profundidad'),estado:'inicial',fecha:fechaX(col(r,'fecha'))||hoy()}),obs:txt(r,'observacion')})});
+  return{veh,tires,errs,avisos}}
+async function importar(d){
+  const porVeh={};d.tires.forEach(t=>{(porVeh[t.id]=porVeh[t.id]||{})[t.p]=t.o});const ops=[];
+  for(const[id,v]of Object.entries(d.veh))if(!S.veh[id])ops.push(b=>b.set(doc(fdb,'vehiculos',id),{...v,pos:porVeh[id]||{},creado:Date.now(),uid:S.uid||''}));
+  for(const[id,pos]of Object.entries(porVeh))if(S.veh[id])ops.push(b=>b.set(doc(fdb,'vehiculos',id),{pos},{merge:true}));
+  const ts=Date.now();d.tires.forEach((t,k)=>{const v=S.veh[t.id]||d.veh[t.id];ops.push(b=>b.set(doc(collection(fdb,'movimientos')),{vid:t.id,patente:v.patente,tipo:v.tipo,fecha:t.o.fecha,km:'',obs:t.obs||'Carga inicial desde planilla',uid:S.uid||'',ts:ts+k,accion:'inicial',posiciones:[t.p],posDesc:lab(t.p),serieSale:'',serieEntra:t.o.serie,marca:t.o.marca,medida:t.o.medida,mm:t.o.mm,destino:''}))});
+  for(let i=0;i<ops.length;i+=400){const b=writeBatch(fdb);ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}}
+let IMP=null;
+function vistaImport(d){IMP=d;const nv=Object.keys(d.veh).filter(id=>!S.veh[id]).length;const li=a=>a.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')+(a.length>40?`<li>… y ${a.length-40} más</li>`:'');
+  $('#modal').innerHTML=`<div class="ov" data-close><div class="sheet"><h3>Revisión de la planilla</h3>
+   <p><b>${nv}</b> vehículos nuevos · <b>${d.tires.length}</b> neumáticos</p>
+   ${d.errs.length?`<p style="color:#c0392b;font-weight:600">${d.errs.length} error${d.errs.length>1?'es':''}: corrígelos en el Excel y vuelve a subirlo.</p><ul class="sub">${li(d.errs)}</ul>`:'<p style="color:var(--nuevo);font-weight:600">Todo listo para cargar.</p>'}
+   ${d.avisos.length?`<p style="font-weight:600">Avisos (no impiden la carga)</p><ul class="sub">${li(d.avisos)}</ul>`:''}
+   <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" id="impok" ${d.errs.length||(!nv&&!d.tires.length)?'disabled':''}>Cargar todo</button></div></div></div>`}
+document.addEventListener('change',async e=>{if(e.target.id!=='fimp')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!window.XLSX){toast('Espera un momento y vuelve a intentar');return}
+  try{const wb=XLSX.read(await f.arrayBuffer());vistaImport(leerPlanilla(wb))}catch(er){toast('No se pudo leer el archivo')}});
+document.addEventListener('click',async e=>{if(e.target.id!=='impok'||!IMP)return;
+  if(!navigator.onLine){toast('Necesitas conexión para la carga masiva');return}
+  const b=e.target;b.disabled=true;b.textContent='Cargando…';
+  try{await importar(IMP);$('#modal').innerHTML='';IMP=null;toast('Carga completa');render()}
+  catch(er){b.disabled=false;b.textContent='Cargar todo';toast(er?.code==='permission-denied'?'Tu correo no está autorizado':'No se pudo completar la carga')}});
 
 /* inicio */
 let unsubs=[];
