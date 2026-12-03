@@ -190,6 +190,7 @@ const store={
  delMov:id=>fire(deleteDoc(doc(fdb,'movimientos',id)))};
 
 async function resolverNombres(){}
+const num=x=>x===''||x==null?'':(isNaN(Number(x))?x:Number(x));
 const nom=id=>id?String(id).split('@')[0]:'—';
 
 /* render */
@@ -377,8 +378,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 });
 
 /* exportar */
-$('#xls').addEventListener('click',async()=>{
-  await resolverNombres(S.mov.map(m=>m.uid));
+$('#xls').addEventListener('click',()=>exportar().catch(er=>{console.error(er);toast('No se pudo generar el Excel: '+(er&&er.message||er))}));
+async function exportar(){
   const movs=S.mov.slice().sort((a,b)=>a.ts-b.ts).map(m=>({'Fecha':fmtF(m.fecha),'Registrado el':new Date(m.ts).toLocaleString('es-CL'),'Patente':m.patente,'Tipo vehículo':TIPOS[m.tipo]?.n||m.tipo,'Acción':ACC[m.accion]?.n||m.accion,'Posición':m.posDesc,'Serie retirada':m.serieSale||'','Marca retirada':m.marcaSale||'','Medida retirada':m.medidaSale||'','Prof. retirada mm':num(m.mmSale),'Motivo retiro':m.motivo||'','Destino retirado':m.destino||'','Serie instalada':m.serieEntra||'','Marca instalada':m.marca||'','Medida instalada':m.medida||'','Profundidad mm (inspección)':num(m.mm),'Kilometraje':num(m.km),'Observación':m.obs||'','Registrado por':nom(m.uid)}));
   const ret=S.mov.filter(m=>(m.accion==='cambiar'||m.accion==='retirar')).slice().sort((a,b)=>a.ts-b.ts).map(m=>({'Fecha':fmtF(m.fecha),'Patente':m.patente,'Posición':m.posDesc,'Serie':m.serieSale||'','Marca':m.marcaSale||'','Medida':m.medidaSale||'','Profundidad mm':num(m.mmSale),'Motivo':m.motivo||'','Destino':m.destino||'','Kilometraje':num(m.km),'Acción':ACC[m.accion]?.n||m.accion,'Observación':m.obs||'','Registrado por':nom(m.uid)}));
   const est=[],vehs=[];Object.values(S.veh).sort((a,b)=>a.patente.localeCompare(b.patente)).forEach(v=>{
@@ -389,8 +390,10 @@ $('#xls').addEventListener('click',async()=>{
     data=new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}));fn=nombre+'.xlsx'}
   else{const cols=Object.keys(movs[0]||{Fecha:''});data='﻿'+[cols.join(';'),...movs.map(r=>cols.map(c=>'"'+String(r[c]??'').replace(/"/g,'""')+'"').join(';'))].join('\n');fn=nombre+'.csv'}
   const blob=new Blob([data],{type:fn.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Excel descargado')
-});
+  const movil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(movil&&navigator.canShare){try{const file=new File([blob],fn,{type:blob.type});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});toast('Excel listo');return}}catch(er){if(er&&er.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Descargando '+fn)
+}
 
 
 /* importación masiva desde Excel */
