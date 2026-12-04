@@ -155,7 +155,8 @@ const TIPOS={
  rampla3s:{n:'Rampla 3 ejes súper single',e:[0,0,0],rep:1,r:1},
  otro:{n:'Personalizado',e:[0,1],rep:0}
 };
-const ACC={inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
+const ADMINS=['cbarodri2811@gmail.com'];
+const ACC={baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'#0F7B8A'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
 const EST={inicial:'Carga inicial',nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
 const S={veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null,td:false,rot:-32,tilt:58};
 try{S.td=localStorage.getItem('neum3d')==='1'}catch(e){}
@@ -185,9 +186,17 @@ const store={
  subMov:(f,err)=>onSnapshot(query(collection(fdb,'movimientos'),orderBy('ts','desc'),limit(3000)),{includeMetadataChanges:true},s=>f(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata),err),
  saveVeh:(id,o)=>fire(setDoc(doc(fdb,'vehiculos',id),o)),
  patchPos:(id,p)=>fire(setDoc(doc(fdb,'vehiculos',id),{pos:p},{merge:true})),
- delVeh:id=>fire(deleteDoc(doc(fdb,'vehiculos',id))),
+ bajaVeh:(id,motivo)=>{const v=S.veh[id],ts=Date.now(),b=writeBatch(fdb);
+   b.set(doc(fdb,'vehiculos',id),{baja:true,bajaTs:ts,bajaUid:S.uid,bajaMotivo:motivo},{merge:true});
+   b.set(doc(fdb,'movimientos','baja-'+id+'-'+ts),{vid:id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:motivo||'Sin motivo indicado',uid:S.uid,ts,accion:'baja',posiciones:[],posDesc:'Vehículo dado de baja',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});return b.commit()},
+ altaVeh:id=>{const v=S.veh[id],ts=Date.now(),b=writeBatch(fdb);
+   b.set(doc(fdb,'vehiculos',id),{baja:false,altaTs:ts,altaUid:S.uid},{merge:true});
+   b.set(doc(fdb,'movimientos','alta-'+id+'-'+ts),{vid:id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:'Restaurado',uid:S.uid,ts,accion:'alta',posiciones:[],posDesc:'Vehículo restaurado',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});return b.commit()},
  addMov:o=>fire(addDoc(collection(fdb,'movimientos'),o)),
- delMov:id=>fire(deleteDoc(doc(fdb,'movimientos',id)))};
+ delMov:(id,motivo)=>{const m=S.mov.find(x=>x.id===id)||{},ts=Date.now(),b=writeBatch(fdb);
+   const resumen=[(ACC[m.accion]||{n:m.accion}).n,m.posDesc,fmtF(m.fecha),nom(m.uid)].filter(Boolean).join(' · ');
+   b.set(doc(fdb,'movimientos','elim-'+id),{vid:m.vid||'',patente:m.patente||'',tipo:m.tipo||'',fecha:hoy(),km:'',obs:(motivo?motivo+' · ':'')+'Eliminado: '+resumen,uid:S.uid,ts,accion:'eliminacion',ref:id,posiciones:[],posDesc:'Registro eliminado',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});
+   b.delete(doc(fdb,'movimientos',id));return b.commit()}};
 
 async function resolverNombres(){}
 const num=x=>x===''||x==null?'':(isNaN(Number(x))?x:Number(x));
@@ -201,10 +210,12 @@ function render(){
   renderBar();
 }
 function vFlota(){
-  const vs=Object.entries(S.veh).sort((a,b)=>a[0].localeCompare(b[0]));
+  const todos=Object.entries(S.veh).sort((a,b)=>a[0].localeCompare(b[0])),bajas=todos.filter(([,v])=>v.baja),vs=todos.filter(([,v])=>!v.baja);
   const list=vs.length?vs.map(([id,v])=>`<button class="vrow ${S.sel===id?'on':''}" data-veh="${esc(id)}"><span class="plate">${esc(v.patente)}</span><span><b>${esc(TIPOS[v.tipo]?.n||'Vehículo')}</b><small>${esc(v.alias||'')} ${posiciones(v).filter(p=>!p.startsWith('REP')).length} neumáticos</small></span></button>`).join('')
    :`<div class="empty">Todavía no hay vehículos. Agrega el primero abajo.</div>`;
-  const side=`<section class="side"><div class="card"><h3 style="font-size:22px">Vehículos (${vs.length})</h3><div class="vlist">${list}</div></div>
+  const side=`<section class="side"><div class="card"><h3 style="font-size:22px">Vehículos (${vs.length})</h3><div class="vlist">${list}</div>
+   ${bajas.length?`<button class="btn sm" data-verbajas style="margin-top:10px">${S.verBajas?'Ocultar':'Ver'} dados de baja (${bajas.length})</button>`:''}
+   ${S.verBajas?bajas.map(([id,v])=>`<div class="vrow" style="opacity:.75;margin-top:8px"><span class="plate">${esc(v.patente)}</span><span style="flex:1"><b>Dado de baja</b><small>${esc(fmtF(new Date(v.bajaTs||0).toISOString().slice(0,10)))} · ${esc(nom(v.bajaUid))}${v.bajaMotivo?' · '+esc(v.bajaMotivo):''}</small></span>${S.admin?`<button class="btn sm" data-alta="${esc(id)}">Restaurar</button>`:''}</div>`).join(''):''}</div>
    ${S.canWrite?`<div class="card" style="margin-top:14px">${fAgregar()}</div><div class="card" style="margin-top:14px"><h3 style="font-size:22px">Carga masiva</h3><p class="sub">Sube la planilla de carga con vehículos y neumáticos actuales. Se revisa antes de guardar.</p><label class="btn" for="fimp" style="display:inline-flex;align-items:center;margin:8px 0 0">Importar planilla Excel</label><input type="file" id="fimp" accept=".xlsx,.xls" hidden></div>`:''}</section>`;
   const v=S.sel&&S.veh[S.sel];
   const det=v?vDetalle(S.sel,v):`<section class="card empty"><h2 style="font-size:28px;color:var(--ink)">Elige un vehículo</h2><p>Toca una patente para ver su diagrama de neumáticos y registrar rotaciones, cambios o retiros.</p></section>`;
@@ -345,7 +356,7 @@ function vDetalle(id,v){
   const conf=S.confirm==='veh:'+id;
   return `<section>
   <div class="head"><div><button class="btn sm" data-back>← Flota</button></div>
-   ${S.canWrite?(conf?`<div class="chips"><span class="sub">¿Eliminar vehículo? (el historial se mantiene)</span><button class="btn sm" data-delveh="${esc(id)}">Sí, eliminar</button><button class="btn sm" data-cancel>No</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Eliminar vehículo</button>`):''}</div>
+   ${S.canWrite?(conf?`<div class="chips" style="align-items:center"><span class="sub">Dar de baja (queda registrado y se puede restaurar):</span><input id="motbaja" placeholder="Motivo" style="width:180px;min-height:40px"><button class="btn sm" data-delveh="${esc(id)}">Dar de baja</button><button class="btn sm" data-cancel>Cancelar</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Dar de baja</button>`):''}</div>
   <div class="hero"><span class="plate">${esc(v.patente)}</span><div style="text-align:right"><div style="font:700 22px 'Barlow Condensed',sans-serif">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</div><div style="font-size:14px;color:#C9CED3">${esc(v.alias||'')} ${posiciones(v).length} posiciones</div></div></div>
   <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span><button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button></div>
    ${S.td?view3D()+reps:`<div class="truck"><div class="rails"></div>${body}${reps}</div>`}
@@ -368,9 +379,9 @@ function vHist(){
   <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Patente</th><th>Acción</th><th>Posición</th><th>Detalle</th><th>Registró</th><th></th></tr></thead><tbody>
   ${ms.map(m=>{const a=ACC[m.accion]||{n:m.accion,c:'var(--ok)'};const det=[(m.serieSale||m.destino)&&('sale '+[m.serieSale||'s/serie',m.marcaSale,m.medidaSale].filter(Boolean).join(' ')),m.motivo&&('motivo '+m.motivo),m.serieEntra&&('entra '+m.serieEntra),m.destino&&('→ '+m.destino),m.mm!==''&&m.mm!=null&&(m.mm+' mm'),m.km&&(Number(m.km).toLocaleString('es-CL')+' km'),m.obs].filter(Boolean).join(' · ');
    const c=S.confirm==='mov:'+m.id;
-   return `<tr><td class="n">${esc(fmtF(m.fecha))}</td><td><b>${esc(m.patente)}</b></td><td><span class="tag" style="background:${a.c}">${esc(a.n)}</span></td><td>${esc(m.posDesc)}</td><td>${esc(det)}</td><td>${esc(nom(m.uid))}</td><td>${S.canWrite?(c?`<button class="btn sm" data-delmov="${esc(m.id)}">Eliminar</button> <button class="btn sm" data-cancel>No</button>`:`<button class="btn sm" data-askmov="${esc(m.id)}" aria-label="Eliminar movimiento">✕</button>`):''}</td></tr>`}).join('')}
+   return `<tr><td class="n">${esc(fmtF(m.fecha))}</td><td><b>${esc(m.patente)}</b></td><td><span class="tag" style="background:${a.c}">${esc(a.n)}</span></td><td>${esc(m.posDesc)}</td><td>${esc(det)}</td><td>${esc(nom(m.uid))}</td><td>${S.admin&&m.accion!=='eliminacion'?(c?`<input id="motmov" placeholder="Motivo" style="width:120px;min-height:36px"> <button class="btn sm" data-delmov="${esc(m.id)}">Eliminar</button> <button class="btn sm" data-cancel>No</button>`:`<button class="btn sm" data-askmov="${esc(m.id)}" aria-label="Eliminar movimiento">✕</button>`):''}</td></tr>`}).join('')}
   </tbody></table></div>${ms.length?'':'<div class="empty">No hay movimientos con ese filtro.</div>'}
-  <p class="note">Eliminar un movimiento lo borra del historial, pero no deshace el cambio en el diagrama del vehículo.</p></section>`}
+  <p class="note">Solo el administrador puede eliminar movimientos, y cada eliminación queda registrada en el historial con quién, cuándo y por qué.</p></section>`}
 function renderBar(){
   const n=S.pick.size;const show=S.tab==='flota'&&S.sel&&S.canWrite&&n>0;
   $('#bar').innerHTML=show?`<div class="bar-act"><div class="bt"><span>${n} neumático${n>1?'s':''} marcado${n>1?'s':''}</span><button class="btn" data-clear style="min-height:40px;border:0;background:none;color:var(--mute);font-size:15px">Limpiar</button></div>
@@ -438,8 +449,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(d.axn){const f=S.form;if(+d.axn>0&&f.e.length<6)f.e.push(1);if(+d.axn<0&&f.e.length>1)f.e.pop();keepAdd();return}
   if(d.askveh){S.confirm='veh:'+d.askveh;render();return}if(d.askmov){S.confirm='mov:'+d.askmov;render();return}
   if('cancel' in d){S.confirm=null;render();return}
-  if(d.delveh){try{await store.delVeh(d.delveh);S.sel=null;S.confirm=null;toast('Vehículo eliminado');render()}catch(er){toast('No se pudo eliminar')}return}
-  if(d.delmov){try{await store.delMov(d.delmov);S.confirm=null;toast('Movimiento eliminado')}catch(er){toast('No se pudo eliminar')}return}
+  if((d.delveh||d.alta||d.delmov)&&!navigator.onLine){toast('Necesitas conexión para esta acción');return}
+  if(d.delveh){const mo=($('#motbaja')?.value||'').trim().slice(0,200);try{await store.bajaVeh(d.delveh,mo);S.sel=null;S.confirm=null;toast('Vehículo dado de baja');render()}catch(er){toast(er?.code==='permission-denied'?'No tienes permiso':'No se pudo dar de baja')}return}
+  if(d.alta){try{await store.altaVeh(d.alta);toast('Vehículo restaurado')}catch(er){toast(er?.code==='permission-denied'?'Solo el administrador puede restaurar':'No se pudo restaurar')}return}
+  if('verbajas' in d){S.verBajas=!S.verBajas;render();return}
+  if(d.delmov){const mo=($('#motmov')?.value||'').trim().slice(0,200);try{await store.delMov(d.delmov,mo);S.confirm=null;toast('Movimiento eliminado y registrado')}catch(er){toast(er?.code==='permission-denied'?'Solo el administrador puede eliminar':'No se pudo eliminar')}return}
 });
 function keepAdd(){const pat=$('#pat')?.value||'',ali=$('#ali')?.value||'';render();if($('#pat'))$('#pat').value=pat;if($('#ali'))$('#ali').value=ali}
 document.addEventListener('change',e=>{if(e.target.id==='rep')S.form.rep=+e.target.value;if(e.target.id==='uni')S.form.r=+e.target.value;if(e.target.id==='fp'){S.filtP=e.target.value;render()}});
@@ -460,7 +474,7 @@ async function exportar(){
   const movs=S.mov.slice().sort((a,b)=>a.ts-b.ts).map(m=>({'Fecha':fmtF(m.fecha),'Registrado el':new Date(m.ts).toLocaleString('es-CL'),'Patente':m.patente,'Tipo vehículo':TIPOS[m.tipo]?.n||m.tipo,'Acción':ACC[m.accion]?.n||m.accion,'Posición':m.posDesc,'Serie retirada':m.serieSale||'','Marca retirada':m.marcaSale||'','Medida retirada':m.medidaSale||'','Prof. retirada mm':num(m.mmSale),'Motivo retiro':m.motivo||'','Destino retirado':m.destino||'','Serie instalada':m.serieEntra||'','Marca instalada':m.marca||'','Medida instalada':m.medida||'','Profundidad mm (inspección)':num(m.mm),'Kilometraje':num(m.km),'Observación':m.obs||'','Registrado por':nom(m.uid)}));
   const ret=S.mov.filter(m=>(m.accion==='cambiar'||m.accion==='retirar')).slice().sort((a,b)=>a.ts-b.ts).map(m=>({'Fecha':fmtF(m.fecha),'Patente':m.patente,'Posición':m.posDesc,'Serie':m.serieSale||'','Marca':m.marcaSale||'','Medida':m.medidaSale||'','Profundidad mm':num(m.mmSale),'Motivo':m.motivo||'','Destino':m.destino||'','Kilometraje':num(m.km),'Acción':ACC[m.accion]?.n||m.accion,'Observación':m.obs||'','Registrado por':nom(m.uid)}));
   const est=[],vehs=[];Object.values(S.veh).sort((a,b)=>a.patente.localeCompare(b.patente)).forEach(v=>{
-    vehs.push({'Patente':v.patente,'Tipo':TIPOS[v.tipo]?.n||v.tipo,'Nota':v.alias||'','Ejes':(v.ejes||[]).length,'Neumáticos':posiciones(v).filter(p=>!p.startsWith('REP')).length,'Repuestos':v.rep||0});
+    vehs.push({'Patente':v.patente,'Estado':v.baja?'Dado de baja':'Activo','Tipo':TIPOS[v.tipo]?.n||v.tipo,'Nota':v.alias||'','Ejes':(v.ejes||[]).length,'Neumáticos':posiciones(v).filter(p=>!p.startsWith('REP')).length,'Repuestos':v.rep||0});
     posiciones(v).forEach(p=>{const o=(v.pos||{})[p]||{};est.push({'Patente':v.patente,'Tipo':TIPOS[v.tipo]?.n||v.tipo,'Posición':lab(p),'Serie':o.serie||'','Marca':o.marca||'','Medida':o.medida||'','Profundidad mm':o.mm||'','Estado':EST[o.estado||''],'Última fecha':fmtF(o.fecha)})})});
   const nombre='Neumaticos_'+hoy();let data,fn;
   if(window.XLSX){const wb=XLSX.utils.book_new();[['Movimientos',movs],['Neumaticos retirados',ret],['Estado actual',est],['Vehiculos',vehs]].forEach(([n,r])=>{const ws=XLSX.utils.json_to_sheet(r.length?r:[{}]);ws['!cols']=Object.keys(r[0]||{}).map(k=>({wch:Math.max(10,k.length+2)}));if(r.length)ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,n)});
@@ -532,7 +546,7 @@ addEventListener('online',online);addEventListener('offline',online);
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
   if(!u){S.uid=null;S.veh={};S.mov=[];S.sel=null;$('#login').hidden=false;$('#salir').hidden=true;sync('','Sin sesión');render();return}
-  S.uid=u.email;$('#login').hidden=true;$('#salir').hidden=false;sync('','Conectando…');
+  S.uid=u.email;S.admin=ADMINS.includes(String(u.email||'').toLowerCase());$('#login').hidden=true;$('#salir').hidden=false;sync('','Conectando…');
   const err=er=>sync('off',er?.code==='permission-denied'?'Tu correo ('+u.email+') no está autorizado. Pide que lo agreguen.':'Se perdió la conexión; recarga la página');
   unsubs.push(store.subVeh((o,md)=>{S.veh=o;if(S.sel&&!o[S.sel])S.sel=null;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
   unsubs.push(store.subMov((l,md)=>{S.mov=l;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
