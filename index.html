@@ -156,7 +156,7 @@ const TIPOS={
  otro:{n:'Personalizado',e:[0,1],rep:0}
 };
 const ADMINS=['cbarodri2811@gmail.com'];
-const ACC={baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'#0F7B8A'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
+const ACC={baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'#0F7B8A'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},config:{n:'Configuración editada',c:'#5B4BA8'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
 const EST={inicial:'Carga inicial',nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
 const S={veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null,td:false,rot:-32,tilt:58};
 try{S.td=localStorage.getItem('neum3d')==='1'}catch(e){}
@@ -176,6 +176,27 @@ function posiciones(v){const out=[];(v.ejes||[]).forEach((d,i)=>{const n=i+1;
 function lab(c){if(c.startsWith('REP'))return 'Repuesto '+c.slice(3);const[e,s,x]=c.split('-');
   return `Eje ${e.slice(1)} · ${s==='I'?'Izq.':'Der.'}${x?(x==='EXT'?' exterior':' interior'):''}`}
 function corto(c){if(c.startsWith('REP'))return 'R'+c.slice(3);const[e,s,x]=c.split('-');return e.slice(1)+s+(x?x[0]:'')}
+/* edición de configuración: traslada cada neumático a su posición equivalente */
+const ejeTxt=e=>e.map(d=>d?'D':'S').join('-');
+function moverPos(v,c){const old=v.pos||{},nw={},tiene=o=>o&&(o.serie||o.marca||o.estado&&o.estado!=='vacio');
+  const nuevas=new Set(posiciones({ejes:c.e,rep:c.rep})),usadas=new Set();
+  const poner=(dst,src)=>{if(nuevas.has(dst)&&!nw[dst]&&tiene(old[src])&&!usadas.has(src)){nw[dst]=old[src];usadas.add(src)}};
+  Object.keys(old).forEach(k=>poner(k,k));
+  c.e.forEach((d,i)=>{const n=i+1;['I','D'].forEach(sd=>{
+    if(d){poner(`E${n}-${sd}-EXT`,`E${n}-${sd}`)}else{poner(`E${n}-${sd}`,`E${n}-${sd}-EXT`);poner(`E${n}-${sd}`,`E${n}-${sd}-INT`)}})});
+  const fuera=Object.keys(old).filter(k=>tiene(old[k])&&!usadas.has(k)).map(k=>lab(k)+(old[k].serie?' ('+old[k].serie+')':''));
+  return {pos:nw,fuera}}
+function abrirCfg(){const v=S.veh[S.sel],c=S.cfg,{fuera}=moverPos(v,c);
+  $('#modal').innerHTML=`<div class="ov" data-close><form class="sheet" id="fcfg"><h3>Editar configuración</h3><p class="sub">${esc(v.patente)} · solo administrador · queda registrado en el historial</p>
+  <label>Tipo</label><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${c.tipo===k?'on':''}" data-ctipo="${k}">${t.n}</button>`).join('')}</div>
+  <label>Ejes (desde adelante)</label><div class="axed">${c.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-cax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d?'on':''}" data-cax="${i}" data-d="1">Dual</button></div>`).join('')}
+  <div><button type="button" class="btn sm" data-caxn="1">+ eje</button><button type="button" class="btn sm" data-caxn="-1" ${c.e.length<2?'disabled':''}>− eje</button></div></div>
+  <div class="row2"><div><label for="crep">Repuestos</label><select id="crep">${[0,1,2].map(n=>`<option ${c.rep==n?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div><label for="cuni">Unidad</label><select id="cuni"><option value="0" ${c.r?'':'selected'}>Con cabina</option><option value="1" ${c.r?'selected':''}>Rampla / remolque</option></select></div></div>
+  <label for="cali">Nombre o nota</label><input id="cali" value="${esc(c.alias)}">
+  <p class="hint">Los neumáticos registrados se mueven a su posición equivalente: al pasar de dual a simple queda el exterior; de simple a dual pasa a exterior.</p>
+  ${fuera.length?`<p style="color:#c0392b;font-weight:600">Estos neumáticos quedarán fuera del vehículo (se anotan en el historial): ${fuera.map(esc).join('; ')}</p>`:''}
+  <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar configuración</button></div></form></div>`}
 const norm=o=>({serie:o.serie||'',marca:o.marca||'',medida:o.medida||'',mm:o.mm??'',estado:o.estado||'',fecha:o.fecha||''});
 
 /* almacenamiento: Firebase (funciona sin señal; sube al volver la conexión) */
@@ -193,6 +214,9 @@ const store={
    b.set(doc(fdb,'vehiculos',id),{baja:false,altaTs:ts,altaUid:S.uid},{merge:true});
    b.set(doc(fdb,'movimientos','alta-'+id+'-'+ts),{vid:id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:'Restaurado',uid:S.uid,ts,accion:'alta',posiciones:[],posDesc:'Vehículo restaurado',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});return b.commit()},
  addMov:o=>fire(addDoc(collection(fdb,'movimientos'),o)),
+ cfgVeh:(id,c,pos,desc,fuera)=>{const v=S.veh[id],ts=Date.now(),b=writeBatch(fdb);
+   b.update(doc(fdb,'vehiculos',id),{tipo:c.tipo,ejes:[...c.e],rep:+c.rep,r:+c.r,alias:c.alias,pos,cfgTs:ts,cfgUid:S.uid});
+   b.set(doc(fdb,'movimientos','config-'+id+'-'+ts),{vid:id,patente:v.patente,tipo:c.tipo,fecha:hoy(),km:'',obs:desc+(fuera.length?' · Quedaron fuera: '+fuera.join('; '):''),uid:S.uid,ts,accion:'config',posiciones:[],posDesc:'Configuración editada',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});return b.commit()},
  delMov:(id,motivo)=>{const m=S.mov.find(x=>x.id===id)||{},ts=Date.now(),b=writeBatch(fdb);
    const resumen=[(ACC[m.accion]||{n:m.accion}).n,m.posDesc,fmtF(m.fecha),nom(m.uid)].filter(Boolean).join(' · ');
    b.set(doc(fdb,'movimientos','elim-'+id),{vid:m.vid||'',patente:m.patente||'',tipo:m.tipo||'',fecha:hoy(),km:'',obs:(motivo?motivo+' · ':'')+'Eliminado: '+resumen,uid:S.uid,ts,accion:'eliminacion',ref:id,posiciones:[],posDesc:'Registro eliminado',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});
@@ -355,7 +379,7 @@ function vDetalle(id,v){
   const ult=S.mov.filter(m=>m.vid===id).slice(0,8);
   const conf=S.confirm==='veh:'+id;
   return `<section>
-  <div class="head"><div><button class="btn sm" data-back>← Flota</button></div>
+  <div class="head"><div class="chips"><button class="btn sm" data-back>← Flota</button>${S.admin?`<button class="btn sm" data-cfg>Editar configuración</button>`:''}</div>
    ${S.canWrite?(conf?`<div class="chips" style="align-items:center"><span class="sub">Dar de baja (queda registrado y se puede restaurar):</span><input id="motbaja" placeholder="Motivo" style="width:180px;min-height:40px"><button class="btn sm" data-delveh="${esc(id)}">Dar de baja</button><button class="btn sm" data-cancel>Cancelar</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Dar de baja</button>`):''}</div>
   <div class="hero"><span class="plate">${esc(v.patente)}</span><div style="text-align:right"><div style="font:700 22px 'Barlow Condensed',sans-serif">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</div><div style="font-size:14px;color:#C9CED3">${esc(v.alias||'')} ${posiciones(v).length} posiciones</div></div></div>
   <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span><button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button></div>
@@ -447,6 +471,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(d.tipo){const T=TIPOS[d.tipo];S.form={tipo:d.tipo,e:[...T.e],rep:T.rep,r:T.r?1:0};keepAdd();return}
   if(d.ax){S.form.e[+d.ax]=+d.d;keepAdd();return}
   if(d.axn){const f=S.form;if(+d.axn>0&&f.e.length<6)f.e.push(1);if(+d.axn<0&&f.e.length>1)f.e.pop();keepAdd();return}
+  if('cfg' in d){const v=S.veh[S.sel];S.cfg={tipo:v.tipo,e:[...(v.ejes||[])],rep:+(v.rep||0),r:+(v.r||0),alias:v.alias||''};abrirCfg();return}
+  if(d.ctipo){const T=TIPOS[d.ctipo];Object.assign(S.cfg,{tipo:d.ctipo,e:[...T.e],rep:T.rep,r:T.r?1:0,alias:$('#cali').value});abrirCfg();return}
+  if(d.cax){S.cfg.e[+d.cax]=+d.d;S.cfg.alias=$('#cali').value;abrirCfg();return}
+  if(d.caxn){const c=S.cfg;c.alias=$('#cali').value;if(+d.caxn>0&&c.e.length<6)c.e.push(1);if(+d.caxn<0&&c.e.length>1)c.e.pop();abrirCfg();return}
   if(d.askveh){S.confirm='veh:'+d.askveh;render();return}if(d.askmov){S.confirm='mov:'+d.askmov;render();return}
   if('cancel' in d){S.confirm=null;render();return}
   if((d.delveh||d.alta||d.delmov)&&!navigator.onLine){toast('Necesitas conexión para esta acción');return}
@@ -456,13 +484,19 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(d.delmov){const mo=($('#motmov')?.value||'').trim().slice(0,200);try{await store.delMov(d.delmov,mo);S.confirm=null;toast('Movimiento eliminado y registrado')}catch(er){toast(er?.code==='permission-denied'?'Solo el administrador puede eliminar':'No se pudo eliminar')}return}
 });
 function keepAdd(){const pat=$('#pat')?.value||'',ali=$('#ali')?.value||'';render();if($('#pat'))$('#pat').value=pat;if($('#ali'))$('#ali').value=ali}
-document.addEventListener('change',e=>{if(e.target.id==='rep')S.form.rep=+e.target.value;if(e.target.id==='uni')S.form.r=+e.target.value;if(e.target.id==='fp'){S.filtP=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='crep'||e.target.id==='cuni'){S.cfg[e.target.id==='crep'?'rep':'r']=+e.target.value;S.cfg.alias=$('#cali').value;if(e.target.id==='crep')abrirCfg();return}if(e.target.id==='rep')S.form.rep=+e.target.value;if(e.target.id==='uni')S.form.r=+e.target.value;if(e.target.id==='fp'){S.filtP=e.target.value;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){S.filtQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('#fq');q.focus();q.setSelectionRange(pos,pos)}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='fadd'){const pat=f.pat.value.trim().toUpperCase(),id=pid(pat);if(!id){toast('Escribe la patente');return}
     if(S.veh[id]){toast('Esa patente ya existe');return}
     const o={patente:pat,tipo:S.form.tipo,ejes:[...S.form.e],rep:+S.form.rep,r:+S.form.r,alias:f.ali.value.trim(),pos:{},creado:Date.now(),uid:S.uid||''};
     try{await store.saveVeh(id,o);S.sel=id;S.pick.clear();toast('Vehículo agregado');render()}catch(er){toast(er?.code==='invalid_argument'?'No tienes permiso para agregar':'No se pudo guardar')}return}
+  if(f.id==='fcfg'){if(!navigator.onLine){toast('Necesitas conexión para esta acción');return}
+    const id=S.sel,v=S.veh[id],c={...S.cfg,alias:f.cali.value.trim().slice(0,80)},{pos,fuera}=moverPos(v,c);
+    const desc=`Antes: ${TIPOS[v.tipo]?.n||v.tipo} ${ejeTxt(v.ejes||[])} rep ${v.rep||0} · Ahora: ${TIPOS[c.tipo]?.n||c.tipo} ${ejeTxt(c.e)} rep ${c.rep}`;
+    const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Guardando…';
+    try{await store.cfgVeh(id,c,pos,desc,fuera);$('#modal').innerHTML='';S.pick.clear();toast('Configuración actualizada');render()}
+    catch(er){btn.disabled=false;btn.textContent='Guardar configuración';toast(er?.code==='permission-denied'?'Solo el administrador puede editar la configuración':'No se pudo guardar')}return}
   if(f.id==='fact'){const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Guardando…';
     try{await guardar(f.dataset.act,new FormData(f));$('#modal').innerHTML='';S.pick.clear();toast('Registro guardado');render()}
     catch(er){btn.disabled=false;btn.textContent='Guardar';toast(er?.code==='quota_exceeded'?'Se llenó la base de datos':er?.code==='invalid_argument'?'No tienes permiso para registrar':'No se pudo guardar, reintenta')}}
