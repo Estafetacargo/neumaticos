@@ -153,6 +153,7 @@ const TIPOS={
  rampla2:{n:'Rampla 2 ejes',e:[1,1],rep:1,r:1},
  rampla3:{n:'Rampla 3 ejes',e:[1,1,1],rep:1,r:1},
  rampla3s:{n:'Rampla 3 ejes súper single',e:[0,0,0],rep:1,r:1},
+ moto:{n:'Motocicleta',e:[2,2],rep:0},
  otro:{n:'Personalizado',e:[0,1],rep:0}
 };
 const ADMINS=['cbarodri2811@gmail.com'];
@@ -171,13 +172,13 @@ function sync(state,txt){$('#dot').className='dot '+state;$('#syncTxt').textCont
 
 /* posiciones */
 function posiciones(v){const out=[];(v.ejes||[]).forEach((d,i)=>{const n=i+1;
-  if(d){out.push(`E${n}-I-EXT`,`E${n}-I-INT`,`E${n}-D-INT`,`E${n}-D-EXT`)}else out.push(`E${n}-I`,`E${n}-D`)});
+  if(d===2)out.push(`E${n}-C`);else if(d){out.push(`E${n}-I-EXT`,`E${n}-I-INT`,`E${n}-D-INT`,`E${n}-D-EXT`)}else out.push(`E${n}-I`,`E${n}-D`)});
   for(let k=1;k<=(v.rep||0);k++)out.push('REP'+k);return out}
-function lab(c){if(c.startsWith('REP'))return 'Repuesto '+c.slice(3);const[e,s,x]=c.split('-');
+function lab(c){if(c.startsWith('REP'))return 'Repuesto '+c.slice(3);const[e,s,x]=c.split('-');if(s==='C')return e==='E1'?'Rueda delantera':e==='E2'?'Rueda trasera':'Rueda '+e.slice(1);
   return `Eje ${e.slice(1)} · ${s==='I'?'Izq.':'Der.'}${x?(x==='EXT'?' exterior':' interior'):''}`}
 function corto(c){if(c.startsWith('REP'))return 'R'+c.slice(3);const[e,s,x]=c.split('-');return e.slice(1)+s+(x?x[0]:'')}
 /* edición de configuración: traslada cada neumático a su posición equivalente */
-const ejeTxt=e=>e.map(d=>d?'D':'S').join('-');
+const ejeTxt=e=>e.map(d=>d===2?'C':d?'D':'S').join('-');
 function moverPos(v,c){const old=v.pos||{},nw={},tiene=o=>o&&(o.serie||o.marca||o.estado&&o.estado!=='vacio');
   const nuevas=new Set(posiciones({ejes:c.e,rep:c.rep})),usadas=new Set();
   const poner=(dst,src)=>{if(nuevas.has(dst)&&!nw[dst]&&tiene(old[src])&&!usadas.has(src)){nw[dst]=old[src];usadas.add(src)}};
@@ -189,7 +190,7 @@ function moverPos(v,c){const old=v.pos||{},nw={},tiene=o=>o&&(o.serie||o.marca||
 function abrirCfg(){const v=S.veh[S.sel],c=S.cfg,{fuera}=moverPos(v,c);
   $('#modal').innerHTML=`<div class="ov" data-close><form class="sheet" id="fcfg"><h3>Editar configuración</h3><p class="sub">${esc(v.patente)} · solo administrador · queda registrado en el historial</p>
   <label>Tipo</label><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${c.tipo===k?'on':''}" data-ctipo="${k}">${t.n}</button>`).join('')}</div>
-  <label>Ejes (desde adelante)</label><div class="axed">${c.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-cax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d?'on':''}" data-cax="${i}" data-d="1">Dual</button></div>`).join('')}
+  <label>Ejes (desde adelante)</label><div class="axed">${c.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-cax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d===1?'on':''}" data-cax="${i}" data-d="1">Dual</button><button type="button" class="chip ${d===2?'on':''}" data-cax="${i}" data-d="2" title="Una sola rueda al centro (moto)">Central</button></div>`).join('')}
   <div><button type="button" class="btn sm" data-caxn="1">+ eje</button><button type="button" class="btn sm" data-caxn="-1" ${c.e.length<2?'disabled':''}>− eje</button></div></div>
   <div class="row2"><div><label for="crep">Repuestos</label><select id="crep">${[0,1,2].map(n=>`<option ${c.rep==n?'selected':''}>${n}</option>`).join('')}</select></div>
   <div><label for="cuni">Unidad</label><select id="cuni"><option value="0" ${c.r?'':'selected'}>Con cabina</option><option value="1" ${c.r?'selected':''}>Rampla / remolque</option></select></div></div>
@@ -230,7 +231,7 @@ const nom=id=>id?String(id).split('@')[0]:'—';
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   $('#app').innerHTML=S.tab==='flota'?vFlota():vHist();
-  if(S.td&&S.tab==='flota'&&S.sel&&S.veh[S.sel])mount3D();
+  if(S.td&&S.tab==='flota'&&S.sel&&S.veh[S.sel]&&!(S.veh[S.sel].ejes||[]).includes(2))mount3D();
   renderBar();
 }
 function vFlota(){
@@ -249,7 +250,7 @@ function fAgregar(){const f=S.form;
   return `<h3 style="font-size:22px">Agregar vehículo</h3>
   <form id="fadd"><label for="pat">Patente</label><input id="pat" name="pat" required placeholder="Ej: ABCD12" autocapitalize="characters">
   <label>Tipo</label><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${f.tipo===k?'on':''}" data-tipo="${k}">${t.n}</button>`).join('')}</div>
-  <label>Ejes (desde adelante)</label><div class="axed">${f.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-ax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d?'on':''}" data-ax="${i}" data-d="1">Dual</button></div>`).join('')}
+  <label>Ejes (desde adelante)</label><div class="axed">${f.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-ax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d===1?'on':''}" data-ax="${i}" data-d="1">Dual</button><button type="button" class="chip ${d===2?'on':''}" data-ax="${i}" data-d="2" title="Una sola rueda al centro (moto)">Central</button></div>`).join('')}
   <div><button type="button" class="btn sm" data-axn="1">+ eje</button><button type="button" class="btn sm" data-axn="-1" ${f.e.length<2?'disabled':''}>− eje</button></div></div>
   <div class="row2"><div><label for="rep">Repuestos</label><select id="rep" name="rep">${[0,1,2].map(n=>`<option ${f.rep==n?'selected':''}>${n}</option>`).join('')}</select></div>
   <div><label for="uni">Unidad</label><select id="uni" name="uni"><option value="0" ${f.r?'':'selected'}>Con cabina</option><option value="1" ${f.r?'selected':''}>Rampla / remolque</option></select></div></div>
@@ -369,10 +370,10 @@ function build3(v){const g0=T3.g;if(g0){T3.s.remove(g0);g0.traverse(o=>{if(o.geo
 function vDetalle(id,v){
   const pos=v.pos||{};const st=p=>(pos[p]||{}).estado||'';
   const tire=p=>`<button class="t s-${st(p)} ${S.pick.has(p)?'on':''}" data-p="${p}" aria-label="${esc(lab(p))}" aria-pressed="${S.pick.has(p)}"><span>${corto(p)}</span></button>`;
-  const axle=(d,i)=>{const n=i+1;const L=d?[`E${n}-I-EXT`,`E${n}-I-INT`]:[`E${n}-I`];const R=d?[`E${n}-D-INT`,`E${n}-D-EXT`]:[`E${n}-D`];
+  const axle=(d,i)=>{const n=i+1;if(d===2)return `<div class="axle" style="flex-direction:column">${tire(`E${n}-C`)}<span class="sub" style="font-size:12px">${n===1?'Delantera':'Trasera'}</span></div>`;const L=d?[`E${n}-I-EXT`,`E${n}-I-INT`]:[`E${n}-I`];const R=d?[`E${n}-D-INT`,`E${n}-D-EXT`]:[`E${n}-D`];
     return `<div class="axle"><div class="side4">${L.map(tire).join('')}</div><div class="bar"><span>EJE ${n}</span></div><div class="side4">${R.map(tire).join('')}</div></div>`};
   const ax=(v.ejes||[]).map(axle);
-  const body=v.r?`<div class="front">▲ Adelante</div><div class="king">Enganche (quinta rueda)</div><div class="sp"></div>${ax.join('')}`
+  const moto=(v.ejes||[]).includes(2);const body=moto?`<div class="front">▲ Adelante</div>${ax.join('<div class="sp"></div>')}`:v.r?`<div class="front">▲ Adelante</div><div class="king">Enganche (quinta rueda)</div><div class="sp"></div>${ax.join('')}`
     :`<div class="front">▲ Adelante</div><div class="cab">CABINA</div>${ax[0]||''}<div class="sp"></div>${ax.slice(1).join('')}`;
   const reps=v.rep?`<div class="rep">Repuesto ${Array.from({length:v.rep},(_,k)=>tire('REP'+(k+1))).join('')}</div>`:'';
   const filas=posiciones(v).map(p=>{const o=pos[p]||{};return `<tr><td>${esc(lab(p))}</td><td>${esc(o.serie)}</td><td>${esc([o.marca,o.medida].filter(Boolean).join(' '))}</td><td class="n">${o.mm!==''&&o.mm!=null?esc(o.mm)+' mm':''}</td><td>${esc(EST[o.estado||''])}</td><td class="n">${esc(fmtF(o.fecha))}</td></tr>`}).join('');
@@ -382,8 +383,8 @@ function vDetalle(id,v){
   <div class="head"><div class="chips"><button class="btn sm" data-back>← Flota</button>${S.admin?`<button class="btn sm" data-cfg>Editar configuración</button>`:''}</div>
    ${S.canWrite?(conf?`<div class="chips" style="align-items:center"><span class="sub">Dar de baja (queda registrado y se puede restaurar):</span><input id="motbaja" placeholder="Motivo" style="width:180px;min-height:40px"><button class="btn sm" data-delveh="${esc(id)}">Dar de baja</button><button class="btn sm" data-cancel>Cancelar</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Dar de baja</button>`):''}</div>
   <div class="hero"><span class="plate">${esc(v.patente)}</span><div style="text-align:right"><div style="font:700 22px 'Barlow Condensed',sans-serif">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</div><div style="font-size:14px;color:#C9CED3">${esc(v.alias||'')} ${posiciones(v).length} posiciones</div></div></div>
-  <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span><button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button></div>
-   ${S.td?view3D()+reps:`<div class="truck"><div class="rails"></div>${body}${reps}</div>`}
+  <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span>${moto?'':`<button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button>`}</div>
+   ${S.td&&!moto?view3D()+reps:`<div class="truck" ${moto?'style="min-height:300px"':''}>${moto?'':'<div class="rails"></div>'}${body}${reps}</div>`}
    <div class="legend">${['nuevo','rotado','reparado','revisar','ok'].map(k=>`<span><i style="background:var(--${k})"></i>${EST[k]}</span>`).join('')}<span><i style="border:2px dashed var(--mute)"></i>Sin neumático</span></div></div>
    <div><p class="hint">${S.canWrite?'Toca uno o más neumáticos y elige la acción abajo. Para rotar, marca los dos neumáticos que se intercambian.':'Tienes acceso de solo lectura.'}</p>
    <h3 style="font-size:20px;margin-top:14px">Últimos movimientos</h3>${ult.length?ult.map(evRow).join(''):'<p class="sub">Sin movimientos aún.</p>'}</div></div>
@@ -537,9 +538,9 @@ function leerPlanilla(wb){
     if(veh[id]){errs.push(`Vehículos fila ${f}: la patente ${pat} está repetida`);return}
     const tk=TIPO_BY_NAME[normTxt(col(r,'tipo'))];if(!tk){errs.push(`Vehículos fila ${f}: tipo "${txt(r,'tipo')}" no válido`);return}
     const T=TIPOS[tk];let ejes=[...T.e],ru=T.r?1:0;
-    if(tk==='otro'){const e=txt(r,'ejes').toUpperCase().replace(/[^SD]/g,'').split('');
+    if(tk==='otro'){const e=txt(r,'ejes').toUpperCase().replace(/[^SDC]/g,'').split('');
       if(!e.length||e.length>6){errs.push(`Vehículos fila ${f}: en "Ejes" escribe S o D por eje (ej. S,D,D)`);return}
-      ejes=e.map(x=>x==='D'?1:0);const u=normTxt(col(r,'unidad'));ru=u.startsWith('rampla')||u.startsWith('remolque')?1:0}
+      ejes=e.map(x=>x==='D'?1:x==='C'?2:0);const u=normTxt(col(r,'unidad'));ru=u.startsWith('rampla')||u.startsWith('remolque')?1:0}
     const rq=txt(r,'repuestos'),rep=rq===''?T.rep:Math.max(0,Math.min(2,parseInt(rq)||0));
     if(S.veh[id])avisos.push(`${pat} ya existe en la app: se mantiene su configuración y solo se cargan sus neumáticos`);
     veh[id]={patente:pat,tipo:tk,ejes,rep,r:ru,alias:txt(r,'nota')}});
