@@ -244,7 +244,7 @@ const nom=id=>id?String(id).split('@')[0]:'—';
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   $('#app').innerHTML=S.tab==='flota'?vFlota():vHist();
-  if(S.td&&S.tab==='flota'&&S.sel&&S.veh[S.sel]&&!(S.veh[S.sel].ejes||[]).includes(2))mount3D();
+  if(S.td&&S.tab==='flota'&&S.sel&&S.veh[S.sel])mount3D();
   renderBar();
 }
 function vFlota(){
@@ -308,7 +308,7 @@ async function mount3D(){if(!$('#st3host'))return;
   size3(h);build3(v);if(T3.vid!==S.sel){fit3();T3.vid=S.sel}draw3()}
 function fit3(){const b=new THREE.Box3().setFromObject(T3.g),ce=b.getCenter(new THREE.Vector3()),rad=b.getSize(new THREE.Vector3()).length()/2;
   const fv=T3.c.fov*Math.PI/180,fh=2*Math.atan(Math.tan(fv/2)*T3.c.aspect),d=rad/Math.sin(Math.min(fv,fh)/2)*0.92;
-  const dir=new THREE.Vector3(-0.62,0.45,-0.64).normalize();T3.ct.target.set(ce.x,Math.min(1.3,ce.y),ce.z);T3.c.position.copy(T3.ct.target).addScaledVector(dir,d);T3.ct.maxDistance=d*2;T3.ct.update()}
+  const dir=new THREE.Vector3(-0.62,0.45,-0.64).normalize();T3.ct.target.set(ce.x,Math.min(1.3,ce.y),ce.z);T3.c.position.copy(T3.ct.target).addScaledVector(dir,d);T3.ct.maxDistance=d*2;T3.ct.minDistance=Math.min(5,d*0.45);T3.ct.update()}
 /* texturas con la gráfica */
 function logoCv(ctx,x,y,w,h,full){ctx.fillStyle='#D7262E';ctx.fillRect(x,y,w,h*0.58);ctx.fillStyle='#fff';ctx.font=`italic 800 ${Math.round(h*0.42)}px Arial,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('estafeta',x+w/2,y+h*0.3);
   if(!full)return;ctx.fillStyle='#2A3990';const sy=y+h*0.64,sh=h*0.09;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x,sy+k*sh*1.35+sh*1.2);ctx.lineTo(x+w*0.88,sy+k*sh*1.35-sh*0.2);ctx.lineTo(x+w*0.88,sy+k*sh*1.35+sh*0.8);ctx.lineTo(x,sy+k*sh*1.35+sh*2.2);ctx.fill()}
@@ -334,18 +334,44 @@ function build3(v){const g0=T3.g;if(g0){T3.s.remove(g0);g0.traverse(o=>{if(o.geo
   const plane=(w,h,x,y,z,ry,t)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.6}));o.position.set(x,y,z);o.rotation.y=ry;G.add(o);return o};
   const pos=v.pos||{},ej=v.ejes||[],n=ej.length,t=v.tipo||'';
   const ring={nuevo:0x0F7B8A,rotado:0x3B6FD6,reparado:0x8A5CD6,revisar:0xF2A900,ok:0x5B6670,inicial:0x5B6670};
-  const van=t==='camioneta',R=van?0.34:0.5,TW=van?0.21:0.3;
+  const moto=ej.includes(2),van=t==='camioneta',R=moto?0.31:van?0.34:0.5,TW=moto?0.11:van?0.21:0.3;
   let zs;
-  if(v.r)zs=ej.map((_,i)=>4.6-(n-1-i)*1.32);
+  if(moto)zs=ej.map((_,i)=>i===0?-0.72:0.72+(i-1)*0.9);
+  else if(v.r)zs=ej.map((_,i)=>4.6-(n-1-i)*1.32);
   else if(van)zs=ej.map((_,i)=>i===0?-1.55:1.45-(n-1-i)*1.2);
   else if(t.startsWith('tracto'))zs=ej.map((_,i)=>i===0?-2.15:2.3-(n-1-i)*1.36);
   else zs=ej.map((_,i)=>i===0?-2.5:2.7-(n-1-i)*1.36);
   const tire=(p,x,z,side)=>{const o=pos[p]||{},on=S.pick.has(p),grp=new THREE.Group();grp.position.set(x,R,z);grp.userData.p=p;G.add(grp);
-    if(o.estado==='vacio'){const gh=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,24),new THREE.MeshBasicMaterial({color:on?0xFF6A13:0x8a939b,wireframe:true}));gh.rotation.z=Math.PI/2;grp.add(gh);return}
-    const tr=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,36),on?mat(0x3a2a20,{roughness:.8,emissive:0xFF6A13,emissiveIntensity:.55}):mat(0x202326,{roughness:.92}));tr.rotation.z=Math.PI/2;tr.castShadow=true;grp.add(tr);
+    if(o.estado==='vacio'){const gh=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,24),new THREE.MeshBasicMaterial({color:on?0xDD1B19:0x8a939b,wireframe:true}));gh.rotation.z=Math.PI/2;grp.add(gh);return}
+    const tr=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,36),on?mat(0x3a2a20,{roughness:.8,emissive:0xDD1B19,emissiveIntensity:.55}):mat(0x202326,{roughness:.92}));tr.rotation.z=Math.PI/2;tr.castShadow=true;grp.add(tr);
     const rim=new THREE.Mesh(new THREE.CylinderGeometry(R*.6,R*.6,TW+0.012,28),mat(0xC9CED3,MET));rim.rotation.z=Math.PI/2;grp.add(rim);
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(R*.2,R*.24,TW+0.06,16),mat(0x9aa1a8,MET));hub.rotation.z=Math.PI/2;grp.add(hub);
-    const rc=on?0xFF6A13:ring[o.estado];if(rc){const tor=new THREE.Mesh(new THREE.TorusGeometry(R*.8,R*.075,10,40),new THREE.MeshStandardMaterial({color:rc,emissive:rc,emissiveIntensity:.35,roughness:.4}));tor.rotation.y=Math.PI/2;tor.position.x=side*(TW/2+0.01);grp.add(tor)}};
+    const rc=on?0xDD1B19:ring[o.estado];if(rc){const tor=new THREE.Mesh(new THREE.TorusGeometry(R*.8,R*.075,10,40),new THREE.MeshStandardMaterial({color:rc,emissive:rc,emissiveIntensity:.35,roughness:.4}));tor.rotation.y=Math.PI/2;tor.position.x=side*(TW/2+0.01);grp.add(tor)}};
+  if(moto){/* motocicleta de reparto */const RED=0xDD1B19,BL=0x1A2BC8;
+    ej.forEach((d,i)=>tire(`E${i+1}-C`,0,zs[i],-1));
+    const zf=zs[0],zr=zs[zs.length-1];
+    // horquilla delantera y manubrio
+    [-0.085,0.085].forEach(x=>{const f=box(0.04,0.86,0.04,x,R+0.39,zf+0.15,mat(0x9aa1a8,MET));f.rotation.x=0.37});
+    box(0.62,0.035,0.035,0,R+0.78,zf+0.3,mat(DK,MET));[-0.31,0.31].forEach(x=>box(0.06,0.06,0.12,x,R+0.78,zf+0.3,mat(0x1a1a1a)));
+    box(0.2,0.16,0.12,0,R+0.66,zf+0.2,mat(0xF4F6F8,{emissive:0x888888}));// farol
+    box(0.16,0.05,0.42,0,2*R+0.06,zf,mat(RED));// guardabarro
+    // chasis, estanque, asiento, motor
+    const fr=box(0.07,0.07,1.05,0,R+0.45,0,mat(DK,MET));fr.rotation.x=0.18;
+    box(0.36,0.24,0.5,0,R+0.62,-0.12,mat(RED,{roughness:.35,metalness:.2}));
+    [-1,1].forEach(sd=>plane(0.4,0.12,sd*0.181,R+0.62,-0.12,sd*Math.PI/2,tex('mlogo',256,80,(c,w,h)=>{c.fillStyle='#DD1B19';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='italic 800 50px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('estafeta',w/2,h/2)})));
+    box(0.28,0.09,0.62,0,R+0.6,0.38,mat(0x1d1f22,{roughness:.9}));
+    box(0.26,0.3,0.36,0,R+0.16,0.02,mat(0x5b6168,MET));
+    const ex=cyl(0.045,0.75,0.17,R+0.06,0.35,mat(0xC9CED3,MET),'z');ex.rotation.x=Math.PI/2+0.12;
+    // basculante y parrilla trasera
+    [-0.1,0.1].forEach(x=>{const a=box(0.04,0.05,0.62,x,R+0.04,zr-0.32,mat(DK,MET));a.rotation.x=-0.12});
+    box(0.42,0.04,0.42,0,R+0.68,zr-0.05,mat(DK,MET));
+    // caja de reparto Estafeta
+    box(0.5,0.42,0.48,0,R+0.92,zr-0.05,mat(0xF1F1EC,{roughness:.45}));
+    [-1,1].forEach(sd=>plane(0.46,0.3,sd*0.252,R+0.94,zr-0.05,sd*Math.PI/2,tex('mbox',256,170,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#DD1B19';c.fillRect(0,0,w,h*0.6);c.fillStyle='#fff';c.font='italic 800 52px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('estafeta',w/2,h*0.3);c.fillStyle='#1A2BC8';c.fillRect(0,h*0.68,w,h*0.1);c.fillRect(0,h*0.84,w,h*0.08)})));
+    box(0.16,0.05,0.36,0,2*R+0.05,zr+0.1,mat(RED));// guardabarro trasero
+    plane(0.22,0.11,0,R+0.42,zr+0.27,0,tPlate(v.patente));box(0.12,0.05,0.04,0,R+0.52,zr+0.26,mat(0xC62828,{emissive:0x661111}));
+    [-0.12,0.12].forEach(x=>{const am=box(0.04,0.42,0.04,x,R+0.3,zr-0.12,mat(0xC9CED3,MET));am.rotation.x=-0.5});// amortiguadores
+    draw3();return}
   const half=van?0.86:1.06;
   ej.forEach((d,i)=>{const k=i+1,z=zs[i];cyl(0.07,half*2,0,R,z,mat(DK,MET));
     if(d){tire(`E${k}-I-EXT`,-1.1,z,-1);tire(`E${k}-I-INT`,-0.77,z,-1);tire(`E${k}-D-INT`,0.77,z,1);tire(`E${k}-D-EXT`,1.1,z,1)}
@@ -378,6 +404,10 @@ function build3(v){const g0=T3.g;if(g0){T3.s.remove(g0);g0.traverse(o=>{if(o.geo
     box(cw+0.04,0.36,0.22,0,yb+0.12,fzC-0.06,mat(W,{roughness:.4}),cab);plane(0.5,0.19,0,yb+0.12,fzC-0.18,Math.PI,tPlate(v.patente));
     [-0.88,0.88].forEach(x=>{box(0.42,0.16,0.06,x,yb+ch*0.3,fzC-0.02,mat(0xF4F6F8,{emissive:0x666666}),cab);box(0.07,0.55,0.1,x>0?cw/2+0.18:-cw/2-0.18,yb+ch*0.66,fzC+0.15,mat(DK),cab);box(0.05,ch*0.3,cd*0.4,x>0?cw/2+0.006:-cw/2-0.006,yb+ch*0.7,cz-0.25,mat(GL,{roughness:.15}),cab)});
     if(!tr){plane(0.7,0.7,-cw/2-0.008,yb+ch*0.42,cz+0.1,-Math.PI/2,tDoor());plane(0.7,0.7,cw/2+0.008,yb+ch*0.42,cz+0.1,Math.PI/2,tDoor())}
+    else{/* gráfica Estafeta en la cabina del tracto */
+      [-1,1].forEach(sd=>{plane(1.05,1.05,sd*(cw/2+0.008),yb+ch*0.4,cz+0.05,sd*Math.PI/2,tDoor());
+        plane(cd*0.98,0.09,sd*(cw/2+0.009),yb+0.42,cz,sd*Math.PI/2,tex('tstr',256,24,(c,w,h)=>{c.fillStyle='#1A2BC8';c.fillRect(0,0,w,h*0.42);c.fillStyle='#DD1B19';c.fillRect(0,h*0.58,w,h*0.42)}))});
+      plane(cw*0.8,0.5,0,yb+ch+0.36,cz+0.25-cd*0.35-0.006,Math.PI,tex('tvis',512,160,(c,w,h)=>{c.fillStyle='#F4F4F1';c.fillRect(0,0,w,h);logoCv(c,w*0.18,h*0.08,w*0.64,h*0.84,true)}))}
     const z1=cz+cd/2,z2=lz+(tr?0.9:1.4);box(0.2,0.28,z2-z1+cd,-0.48,1.0,(z1+z2)/2-cd/2+0.3,mat(DK));box(0.2,0.28,z2-z1+cd,0.48,1.0,(z1+z2)/2-cd/2+0.3,mat(DK));
     if(tr){cyl(0.3,1.1,-1.0,0.95,z1+0.75,mat(0xD0D5DA,MET),'z');box(0.5,0.5,0.6,1.0,1.0,z1+0.55,mat(DK));
       cyl(0.55,0.12,0,1.22,lz-0.45,mat(0x2a2e33,{metalness:.5}),'y');
@@ -406,8 +436,8 @@ function vDetalle(id,v){
   <div class="head"><div class="chips"><button class="btn sm" data-back>← Flota</button>${S.admin?`<button class="btn sm" data-cfg>Editar configuración</button>`:''}</div>
    ${S.canWrite?(conf?`<div class="chips" style="align-items:center"><span class="sub">Dar de baja (queda registrado y se puede restaurar):</span><input id="motbaja" placeholder="Motivo" style="width:180px;min-height:40px"><button class="btn sm" data-delveh="${esc(id)}">Dar de baja</button><button class="btn sm" data-cancel>Cancelar</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Dar de baja</button>`):''}</div>
   <div class="hero"><span class="plate">${esc(v.patente)}</span><div style="text-align:right"><div style="font:700 22px 'Barlow Condensed',sans-serif">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</div><div style="font-size:14px;color:#C9CED3">${esc([notaSin(v.alias),posiciones(v).length+' posiciones'].filter(Boolean).join(' · '))}</div></div></div>${revMsg(v.alias)?`<div class="revbox"><b>Por revisar:</b> ${esc(revMsg(v.alias))}</div>`:''}
-  <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span>${moto?'':`<button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button>`}</div>
-   ${S.td&&!moto?view3D()+reps:`<div class="truck" ${moto?'style="min-height:300px"':''}>${moto?'':'<div class="rails"></div>'}${body}${reps}</div>`}
+  <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span><button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button></div>
+   ${S.td?view3D()+reps:`<div class="truck" ${moto?'style="min-height:300px"':''}>${moto?'':'<div class="rails"></div>'}${body}${reps}</div>`}
    <div class="legend">${['nuevo','rotado','reparado','revisar','ok'].map(k=>`<span><i style="background:var(--${k})"></i>${EST[k]}</span>`).join('')}<span><i style="border:2px dashed var(--mute)"></i>Sin neumático</span></div></div>
    <div><p class="hint">${S.canWrite?'Toca uno o más neumáticos y elige la acción abajo. Para rotar, marca los dos neumáticos que se intercambian.':'Tienes acceso de solo lectura.'}</p>
    <h3 style="font-size:20px;margin-top:14px">Últimos movimientos</h3>${ult.length?ult.map(evRow).join(''):'<p class="sub">Sin movimientos aún.</p>'}</div></div>
