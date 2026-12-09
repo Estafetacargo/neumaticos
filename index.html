@@ -11,33 +11,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: taller de flota, directo y práctico, se usa con una mano en el patio
-   IDEA: la hoja de control de neumáticos del taller, con el camión visto desde arriba
-   PICTURE: el chasis del vehículo con cada neumático como botón que se toca
-   COLOUR and TYPE: paleta Estafeta: rojo #DD1B19, azul #1A2BC8, blanco; Barlow Condensed + Barlow
-   LAYOUT: flota a la izquierda, diagrama al centro; en celular se apila */
 :root{color-scheme:light dark;
 --bg:light-dark(#E4E7EA,#121518);--card:light-dark(#ffffff,#1C2126);--ink:light-dark(#15191C,#EEF0F2);--mute:light-dark(#56606A,#9AA3AB);
 --line:light-dark(#D4D9DD,#2E353B);--acc:#DD1B19;--azul:#1A2BC8;--azulOsc:#121F94;--accInk:#fff;--rub:light-dark(#2A3036,#3A4046);--chas:light-dark(#B9C0C6,#3B4146);
---nuevo:#0F7B8A;--rotado:#3B6FD6;--reparado:#8a5cd6;--revisar:#F2A900;--vacio:transparent;--ok:#5b6670}
+--nuevo:#23803A;--rotado:#0E7C8A;--reparado:#A35200;--revisar:#F2A900;--vacio:transparent;--ok:#5b6670;
+--sel:light-dark(#1A2BC8,#8FA0FF);--st3bg:light-dark(#D5DADF,#262C32);
+--t-xs:12px;--t-s:14px;--t-m:16px;--t-l:22px;--t-xl:28px;--t-xxl:38px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+button,a,label,input,select,textarea{touch-action:manipulation}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:var(--t-xl)}h3{font-size:var(--t-l)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{padding:14px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:linear-gradient(100deg,var(--azulOsc),var(--azul));color:#fff;border-bottom:4px solid var(--acc)}
+header{padding:14px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--azul);color:#fff;border-bottom:4px solid var(--acc)}
 .brand{display:flex;align-items:center;gap:12px}.brand img{width:62px;height:39px;border-radius:7px;box-shadow:0 0 0 2px #fff;flex:0 0 auto;object-fit:cover}
-.firma{text-align:center;font-size:11px;letter-spacing:.08em;color:var(--mute);opacity:.55;padding:22px 0 calc(18px + env(safe-area-inset-bottom))}
-header h1{font-size:30px;color:#fff}header .sync{color:#D6DBFF}header .btn:not(.pri){background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.firma{text-align:center;font-size:11px;letter-spacing:.08em;color:var(--mute);padding:22px 0 calc(18px + env(safe-area-inset-bottom))}
+header h1{font-size:var(--t-xl);color:#fff}header .sync{color:#D6DBFF}header .btn:not(.pri){background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 .sync{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--revisar)}.dot.on{background:var(--nuevo)}.dot.off{background:#c33}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(hover:hover){.btn:hover:not(:disabled){border-color:var(--mute)}.btn.pri:hover:not(:disabled){filter:brightness(1.1);border-color:var(--acc)}.chip:hover{border-color:var(--mute)}.vrow:not(.on):hover{border-color:var(--mute)}.tabs button:hover{color:var(--ink)}}
 .tabs{display:flex;gap:6px;padding:10px max(4vw,14px) 0}
 .tabs button{min-height:44px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mute)}
 .tabs button.on{color:var(--ink);border-color:var(--acc)}
@@ -51,8 +52,8 @@ main{padding:14px max(4vw,14px) 260px;max-width:1240px;margin:0 auto}
 .vsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vsel select{min-width:0}
 .vrow{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;width:100%;min-height:56px}
-.vrow.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
-.plate{font-family:"Barlow Condensed";font-weight:700;font-size:20px;letter-spacing:.06em;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:0 8px;white-space:nowrap}
+.vrow.on{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel) inset}
+.plate{font-family:"Barlow Condensed";font-weight:700;font-size:20px;letter-spacing:.06em;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vrow small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
 .vrow .plate{flex:0 0 auto;min-width:108px;text-align:center;font-size:18px}
 .vrow>span:last-child{min-width:0;flex:1}
@@ -65,10 +66,10 @@ textarea{min-height:64px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grp{border:0;padding:0;margin:0}.grp legend{font-size:var(--t-s);font-weight:600;margin:12px 0 4px;padding:0}
 .axed{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .axed div{display:flex;align-items:center;gap:8px;font-size:14px}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.head h2{font-size:32px}
 .sub{color:var(--mute);font-size:14px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:18px;margin-top:14px}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}}
@@ -89,7 +90,7 @@ background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,255,2
 .t span{font:700 11px "Barlow Condensed";color:#fff;writing-mode:vertical-rl;opacity:.85}
 .t.s-nuevo{--st:var(--nuevo)}.t.s-rotado{--st:var(--rotado)}.t.s-reparado{--st:var(--reparado)}.t.s-revisar{--st:var(--revisar)}.t.s-ok{--st:var(--ok)}.t.s-inicial{--st:var(--ok)}
 .t.s-vacio{background:none;border:2px dashed var(--mute)}.t.s-vacio span{color:var(--mute)}
-.t.on{outline:4px solid var(--acc);outline-offset:3px}
+.t.on{outline:4px solid var(--sel);outline-offset:3px}
 .rep{position:relative;z-index:1;display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -97,16 +98,17 @@ background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,255,2
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;color:var(--mute);font-weight:600}
-td.n{text-align:right;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
 .scroll{overflow-x:auto}
 .bar-act{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:760px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:12px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(21,25,28,.22);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bar-act .bt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:700 20px "Barlow Condensed",sans-serif}
+.bar-act .bt small{display:block;font:500 14px Barlow,sans-serif;color:var(--mute)}
 .bar-act .btn{min-height:52px;font-size:16px;border-radius:12px;border-width:2px}.bar-act .danger{color:#B3261E}
 @media(max-width:440px){.bar-act{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hero{background:linear-gradient(100deg,var(--azulOsc),#1B2580);color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.hero{background:var(--azulOsc);color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
 .hero .plate{font-size:38px;border:3px solid var(--acc);border-radius:8px;padding:0 12px;line-height:1.15}
-.st3{position:relative;height:440px;overflow:hidden;background:#D5DADF;border-radius:12px;touch-action:none}.st3 canvas{display:block}.ld3{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#56606A;font-weight:600}
+.st3{position:relative;height:440px;overflow:hidden;background:var(--st3bg);border-radius:12px;touch-action:none}.st3 canvas{display:block}.ld3{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute);font-weight:600}
 .sc3{position:absolute;left:50%;top:-10px;width:300px;height:520px;margin-left:-150px;scale:.9;transform-style:preserve-3d;transition:transform .5s ease}
 .f{position:absolute;transform-style:preserve-3d}
 @media(max-width:600px){.st3{height:380px}}
@@ -115,11 +117,12 @@ td.n{text-align:right;white-space:nowrap}
 .ctl3{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rb{width:48px;height:48px;border-radius:24px;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2);display:grid;place-items:center}
 .ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
-.sheet h3{font-size:26px}
+.sheet{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:var(--t-xl)}.sheet:focus{outline:none}
 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .empty{padding:28px 10px;text-align:center;color:var(--mute)}
-.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;font-size:14px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;font-size:14px;font-weight:600}
+.toast button{min-height:36px;padding:0 4px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline}
 .fs{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin:12px 0 0}.fs legend{font-weight:700;font-size:14px;padding:0 6px}.fs.out{border-left:5px solid #c0392b}.fs.in{border-left:5px solid var(--nuevo)}
 .note{font-size:12px;color:var(--mute);margin-top:10px}
 .filt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.filt>*{flex:1 1 160px;width:auto}
@@ -132,8 +135,8 @@ td.n{text-align:right;white-space:nowrap}
 </head>
 <body>
 <header>
-  <div class="brand"><img src="data:image/webp;base64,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" alt="Estafeta"><div><h1>Registro de neumáticos</h1><div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Conectando…</span></div></div></div>
-  <div class="chips"><button class="btn pri" id="xls">Descargar Excel</button><button class="btn" id="salir" hidden>Salir</button></div>
+  <div class="brand"><img src="data:image/webp;base64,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" alt="Estafeta" width="62" height="39"><div><h1>Registro de neumáticos</h1><div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Conectando…</span></div></div></div>
+  <div class="chips"><button class="btn" id="xls">Descargar Excel</button><button class="btn" id="salir" hidden>Salir</button></div>
 </header>
 <div id="login" class="ov" style="align-items:center;background:var(--bg)" hidden><form class="sheet" id="flog" style="border-radius:18px;margin:16px">
   <h3>Control de neumáticos</h3><p class="sub">Ingresa con el correo y la clave que te asignaron.</p>
@@ -141,8 +144,8 @@ td.n{text-align:right;white-space:nowrap}
   <label for="lp">Clave</label><input id="lp" type="password" autocomplete="current-password" required>
   <p id="lmsg" class="sub" role="status"></p>
   <div class="acts"><button type="button" class="btn" id="lolv">Olvidé mi clave</button><button class="btn pri" type="submit">Entrar</button></div></form></div>
-<nav class="tabs"><button data-tab="flota" class="on">Flota</button><button data-tab="hist">Historial</button></nav>
-<main id="app"></main>
+<nav class="tabs" role="tablist"><button role="tab" id="tab-flota" aria-controls="app" aria-selected="true" data-tab="flota" class="on">Flota</button><button role="tab" id="tab-hist" aria-controls="app" aria-selected="false" data-tab="hist">Historial</button></nav>
+<main id="app" role="tabpanel" aria-labelledby="tab-flota"></main>
 <footer class="firma">By SR.</footer>
 <div id="bar"></div><div id="modal"></div>
 
@@ -150,7 +153,7 @@ td.n{text-align:right;white-space:nowrap}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,query,orderBy,limit,onSnapshot,setDoc,addDoc,deleteDoc,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,query,orderBy,limit,onSnapshot,setDoc,addDoc,deleteDoc,writeBatch,deleteField}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const fbApp=initializeApp({apiKey:"AIzaSyDS0rNDmQRvO5Bx6etUQQeCpKIi-XFd5xA",authDomain:"control-neumaticos-estafeta.firebaseapp.com",projectId:"control-neumaticos-estafeta",storageBucket:"control-neumaticos-estafeta.firebasestorage.app",messagingSenderId:"332719882893",appId:"1:332719882893:web:e11893f326bca0908918c4"});
 const auth=getAuth(fbApp);
 const fdb=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -168,9 +171,9 @@ const TIPOS={
  otro:{n:'Personalizado',e:[0,1],rep:0}
 };
 const ADMINS=['cbarodri2811@gmail.com','adquisiciones@estafetaexpress.cl'];
-const ACC={baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'#0F7B8A'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},config:{n:'Configuración editada',c:'#5B4BA8'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
+const ACC={baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'var(--nuevo)'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},config:{n:'Configuración editada',c:'#5B4BA8'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
 const EST={inicial:'Carga inicial',nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
-const S={vq:'',fSuc:'',fTipo:'',fRev:false,lim:20,veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null,td:false,rot:-32,tilt:58};
+const S={vq:'',fSuc:'',fTipo:'',fRev:false,lim:20,hlim:200,authErr:null,veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null,td:false,rot:-32,tilt:58};
 try{S.td=localStorage.getItem('neum3d')==='1'}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -178,7 +181,17 @@ const pad=n=>String(n).padStart(2,'0');
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtF=f=>f?f.split('-').reverse().join('-'):'';
 const pid=p=>String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(t,o={}){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';
+  const sp=document.createElement('span');sp.textContent=t;d.appendChild(sp);
+  if(o.label){const b=document.createElement('button');b.type='button';b.textContent=o.label;b.addEventListener('click',()=>{d.remove();o.fn()});d.appendChild(b)}
+  const bar=$('#bar .bar-act');d.style.bottom=`calc(${(bar?bar.offsetHeight:0)+20}px + env(safe-area-inset-bottom))`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),o.ms||4000)}
+/* hojas (diálogos): foco, Escape y cambios sin guardar */
+function openModal(html){const m=$('#modal'),nueva=!m.innerHTML;if(nueva)S.prevFocus=document.activeElement;m.innerHTML=html;
+  const sh=m.querySelector('.sheet');if(!sh)return;sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.tabIndex=-1;
+  const h=sh.querySelector('h3');if(h){h.id='mtitle';sh.setAttribute('aria-labelledby','mtitle')}if(nueva)sh.focus()}
+function closeModal(){$('#modal').innerHTML='';const p=S.prevFocus;S.prevFocus=null;if(p&&document.contains(p))p.focus()}
+function cerrarSiLimpio(){const sh=$('#modal .sheet');if(sh&&sh.dataset.dirty){toast('Tienes datos sin guardar. Toca Cancelar para descartarlos.');return}closeModal()}
 function sync(state,txt){$('#dot').className='dot '+state;$('#syncTxt').textContent=txt}
 
 /* posiciones */
@@ -199,35 +212,37 @@ function moverPos(v,c){const old=v.pos||{},nw={},tiene=o=>o&&(o.serie||o.marca||
   const fuera=Object.keys(old).filter(k=>tiene(old[k])&&!usadas.has(k)).map(k=>lab(k)+(old[k].serie?' ('+old[k].serie+')':''));
   return {pos:nw,fuera}}
 function abrirCfg(){const v=S.veh[S.sel],c=S.cfg,{fuera}=moverPos(v,c);
-  $('#modal').innerHTML=`<div class="ov" data-close><form class="sheet" id="fcfg"><h3>Editar configuración</h3><p class="sub">${esc(v.patente)} · solo administrador · queda registrado en el historial</p>
-  <label>Tipo</label><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${c.tipo===k?'on':''}" data-ctipo="${k}">${t.n}</button>`).join('')}</div>
-  <label>Ejes (desde adelante)</label><div class="axed">${c.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-cax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d===1?'on':''}" data-cax="${i}" data-d="1">Dual</button><button type="button" class="chip ${d===2?'on':''}" data-cax="${i}" data-d="2" title="Una sola rueda al centro (moto)">Central</button></div>`).join('')}
-  <div><button type="button" class="btn sm" data-caxn="1">+ eje</button><button type="button" class="btn sm" data-caxn="-1" ${c.e.length<2?'disabled':''}>− eje</button></div></div>
+  openModal(`<div class="ov" data-close><form class="sheet" id="fcfg"><h3>Editar configuración</h3><p class="sub">${esc(v.patente)}. Solo el administrador puede editarla y el cambio queda en el historial.</p>
+  <fieldset class="grp"><legend>Tipo</legend><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${c.tipo===k?'on':''}" aria-pressed="${c.tipo===k}" data-ctipo="${k}">${t.n}</button>`).join('')}</div></fieldset>
+  <fieldset class="grp"><legend>Ejes (desde adelante)</legend><div class="axed">${c.e.map((d,i)=>`<div role="group" aria-label="Eje ${i+1}">Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" aria-pressed="${!d}" data-cax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d===1?'on':''}" aria-pressed="${d===1}" data-cax="${i}" data-d="1">Dual</button><button type="button" class="chip ${d===2?'on':''}" aria-pressed="${d===2}" data-cax="${i}" data-d="2" title="Una sola rueda al centro (moto)">Central</button></div>`).join('')}
+  <div><button type="button" class="btn sm" data-caxn="1">+ eje</button><button type="button" class="btn sm" data-caxn="-1" ${c.e.length<2?'disabled':''}>− eje</button></div></div></fieldset>
   <div class="row2"><div><label for="crep">Repuestos</label><select id="crep">${[0,1,2].map(n=>`<option ${c.rep==n?'selected':''}>${n}</option>`).join('')}</select></div>
   <div><label for="cuni">Unidad</label><select id="cuni"><option value="0" ${c.r?'':'selected'}>Con cabina</option><option value="1" ${c.r?'selected':''}>Rampla / remolque</option></select></div></div>
   <label for="cali">Nombre o nota</label><input id="cali" value="${esc(c.alias)}">
-  <p class="hint">Los neumáticos registrados se mueven a su posición equivalente: al pasar de dual a simple queda el exterior; de simple a dual pasa a exterior.</p>
+  <p class="hint">Si un eje pasa de dual a simple, se conserva el neumático exterior. Si pasa de simple a dual, el que había queda como exterior.</p>
   ${fuera.length?`<p style="color:#c0392b;font-weight:600">Estos neumáticos quedarán fuera del vehículo (se anotan en el historial): ${fuera.map(esc).join('; ')}</p>`:''}
-  <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar configuración</button></div></form></div>`}
+  <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar configuración</button></div></form></div>`);if(S.cfgDirty)$('#fcfg').dataset.dirty='1'}
 const revMsg=a=>{const m=/^REVISAR:\s*([^|]*)/i.exec(a||'');return m?m[1].trim():''};
 const notaSin=a=>String(a||'').replace(/^REVISAR:[^|]*\|?\s*/i,'');
 const norm=o=>({serie:o.serie||'',marca:o.marca||'',medida:o.medida||'',mm:o.mm??'',estado:o.estado||'',fecha:o.fecha||''});
 
 /* almacenamiento: Firebase (funciona sin señal; sube al volver la conexión) */
-const errTxt=er=>er?.code==='permission-denied'?'Tu correo no está autorizado':'No se pudo guardar, reintenta';
-const fire=p=>{p.catch(er=>toast(errTxt(er)));return Promise.resolve()};
+const errTxt=er=>er?.code==='permission-denied'?'Tu correo no tiene permiso para esto. Pídele acceso al administrador.'
+  :er?.code==='resource-exhausted'?'Se alcanzó el límite diario. Vuelve a intentar mañana.':'No se pudo guardar. Revisa la señal y vuelve a tocar Guardar.';
+/* Con señal espera la confirmación del servidor (hasta 8 s). Sin señal guarda en el equipo y sube después. */
+async function commit(ps){const all=Promise.all(ps);if(!navigator.onLine){all.catch(er=>toast(errTxt(er)));return 'local'}
+  const r=await Promise.race([all.then(()=>'ok'),new Promise(ok=>setTimeout(()=>ok('local'),8000))]);if(r==='local')all.catch(er=>toast(errTxt(er)));return r}
+const okTxt=(st,t)=>st==='ok'?t:t+' en el equipo. Se sube al volver la señal.';
 const store={
  subVeh:(f,err)=>onSnapshot(collection(fdb,'vehiculos'),{includeMetadataChanges:true},s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());f(o,s.metadata)},err),
  subMov:(f,err)=>onSnapshot(query(collection(fdb,'movimientos'),orderBy('ts','desc'),limit(3000)),{includeMetadataChanges:true},s=>f(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata),err),
- saveVeh:(id,o)=>fire(setDoc(doc(fdb,'vehiculos',id),o)),
- patchPos:(id,p)=>fire(setDoc(doc(fdb,'vehiculos',id),{pos:p},{merge:true})),
+ saveVeh:(id,o)=>commit([setDoc(doc(fdb,'vehiculos',id),o)]),
  bajaVeh:(id,motivo)=>{const v=S.veh[id],ts=Date.now(),b=writeBatch(fdb);
    b.set(doc(fdb,'vehiculos',id),{baja:true,bajaTs:ts,bajaUid:S.uid,bajaMotivo:motivo},{merge:true});
    b.set(doc(fdb,'movimientos','baja-'+id+'-'+ts),{vid:id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:motivo||'Sin motivo indicado',uid:S.uid,ts,accion:'baja',posiciones:[],posDesc:'Vehículo dado de baja',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});return b.commit()},
  altaVeh:id=>{const v=S.veh[id],ts=Date.now(),b=writeBatch(fdb);
    b.set(doc(fdb,'vehiculos',id),{baja:false,altaTs:ts,altaUid:S.uid},{merge:true});
    b.set(doc(fdb,'movimientos','alta-'+id+'-'+ts),{vid:id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:'Restaurado',uid:S.uid,ts,accion:'alta',posiciones:[],posDesc:'Vehículo restaurado',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});return b.commit()},
- addMov:o=>fire(addDoc(collection(fdb,'movimientos'),o)),
  cfgVeh:(id,c,pos,desc,fuera)=>{const v=S.veh[id],ts=Date.now(),b=writeBatch(fdb);
    b.update(doc(fdb,'vehiculos',id),{tipo:c.tipo,ejes:[...c.e],rep:+c.rep,r:+c.r,alias:c.alias,pos,cfgTs:ts,cfgUid:S.uid});
    b.set(doc(fdb,'movimientos','config-'+id+'-'+ts),{vid:id,patente:v.patente,tipo:c.tipo,fecha:hoy(),km:'',obs:desc+(fuera.length?' · Quedaron fuera: '+fuera.join('; '):''),uid:S.uid,ts,accion:'config',posiciones:[],posDesc:'Configuración editada',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});return b.commit()},
@@ -241,12 +256,20 @@ const num=x=>x===''||x==null?'':(isNaN(Number(x))?x:Number(x));
 const nom=id=>id?String(id).split('@')[0]:'—';
 
 /* render */
+const KEEP=['pat','ali','motbaja','motmov'];
 function render(){
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
-  $('#app').innerHTML=S.tab==='flota'?vFlota():vHist();
+  const ae=document.activeElement,fid=ae&&KEEP.includes(ae.id)?ae.id:null,rg=fid?[ae.selectionStart,ae.selectionEnd]:null,keep={};
+  KEEP.forEach(k=>{const el=document.getElementById(k);if(el)keep[k]=el.value});
+  document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.tab===S.tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('#app').setAttribute('aria-labelledby','tab-'+S.tab);
+  $('#app').innerHTML=S.authErr?vSinAcceso():S.tab==='flota'?vFlota():vHist();
+  KEEP.forEach(k=>{const el=document.getElementById(k);if(el&&keep[k]!=null)el.value=keep[k]});
+  if(fid){const el=document.getElementById(fid);if(el){el.focus();try{el.setSelectionRange(rg[0],rg[1])}catch(e){}}}
   if(S.td&&S.tab==='flota'&&S.sel&&S.veh[S.sel])mount3D();
   renderBar();
 }
+function vSinAcceso(){return `<section class="card empty"><h2 style="color:var(--ink)">Tu correo no tiene acceso</h2>
+  <p>${esc(S.authErr)} todavía no está autorizado para ver la flota. Pídele al administrador (adquisiciones@estafetaexpress.cl) que lo agregue y vuelve a entrar.</p></section>`}
 function vFlota(){
   const todos=Object.entries(S.veh).sort((a,b)=>a[0].localeCompare(b[0])),bajas=todos.filter(([,v])=>v.baja),vs=todos.filter(([,v])=>!v.baja);
   const suc=v=>notaSin(v.alias).split(' · ')[0].trim();
@@ -257,27 +280,27 @@ function vFlota(){
   const filtros=`<div class="vfil"><input id="vq" type="search" placeholder="Buscar patente o modelo" value="${esc(S.vq)}" autocomplete="off">
    <div class="vsel"><select id="fsuc" aria-label="Sucursal"><option value="">Sucursal</option>${sucs.map(x=>`<option ${S.fSuc===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
    <select id="ftipo" aria-label="Tipo"><option value="">Tipo</option>${Object.entries(TIPOS).filter(([k])=>tipos.includes(k)).map(([k,t])=>`<option value="${k}" ${S.fTipo===k?'selected':''}>${t.n}</option>`).join('')}</select></div>
-   <div class="chips">${nRev?`<button type="button" class="chip ${S.fRev?'on':''}" data-frev>Por revisar (${nRev})</button>`:''}${filtrando?`<button type="button" class="chip" data-flimpiar>Limpiar filtros</button>`:''}</div>
+   <div class="chips">${nRev?`<button type="button" class="chip ${S.fRev?'on':''}" aria-pressed="${S.fRev}" data-frev>Por revisar (${nRev})</button>`:''}${filtrando?`<button type="button" class="chip" data-flimpiar>Limpiar filtros</button>`:''}</div>
    <p class="sub" style="margin:2px 0 0">${filtrando?`${fl.length} de ${vs.length} vehículos`:`Mostrando ${vis.length} de ${vs.length}`}</p></div>`;
-  const list=filtros+(vis.length?vis.map(([id,v])=>`<button class="vrow ${S.sel===id?'on':''}" data-veh="${esc(id)}"><span class="plate">${esc(v.patente)}</span><span><b>${esc(TIPOS[v.tipo]?.n||'Vehículo')}</b><small>${esc([notaSin(v.alias),posiciones(v).filter(p=>!p.startsWith('REP')).length+' neumáticos'].filter(Boolean).join(' · '))}</small>${revMsg(v.alias)?'<span class="rev">Por revisar</span>':''}</span></button>`).join('')+(!filtrando&&fl.length>vis.length?`<button type="button" class="btn" data-vmas style="width:100%">Ver más (${fl.length-vis.length} restantes)</button>`:'')
+  const list=filtros+(vis.length?vis.map(([id,v])=>`<button class="vrow ${S.sel===id?'on':''}" ${S.sel===id?'aria-current="true"':''} data-veh="${esc(id)}"><span class="plate">${esc(v.patente)}</span><span><b>${esc(TIPOS[v.tipo]?.n||'Vehículo')}</b><small>${esc([notaSin(v.alias),posiciones(v).filter(p=>!p.startsWith('REP')).length+' neumáticos'].filter(Boolean).join(' · '))}</small>${revMsg(v.alias)?'<span class="rev">Por revisar</span>':''}</span></button>`).join('')+(!filtrando&&fl.length>vis.length?`<button type="button" class="btn" data-vmas style="width:100%">Ver más (${fl.length-vis.length} restantes)</button>`:'')
    :`<div class="empty">${vs.length?'Ningún vehículo coincide con la búsqueda.':'Todavía no hay vehículos. Agrega el primero abajo.'}</div>`);
-  const side=`<section class="side"><div class="card"><h3 style="font-size:22px">Vehículos (${vs.length})</h3><div class="vlist">${list}</div>
+  const side=`<section class="side"><div class="card"><h3>Vehículos (${vs.length})</h3><div class="vlist">${list}</div>
    ${bajas.length?`<button class="btn sm" data-verbajas style="margin-top:10px">${S.verBajas?'Ocultar':'Ver'} dados de baja (${bajas.length})</button>`:''}
    ${S.verBajas?bajas.map(([id,v])=>`<div class="vrow" style="opacity:.75;margin-top:8px"><span class="plate">${esc(v.patente)}</span><span style="flex:1"><b>Dado de baja</b><small>${esc(fmtF(new Date(v.bajaTs||0).toISOString().slice(0,10)))} · ${esc(nom(v.bajaUid))}${v.bajaMotivo?' · '+esc(v.bajaMotivo):''}</small></span>${S.admin?`<button class="btn sm" data-alta="${esc(id)}">Restaurar</button>`:''}</div>`).join(''):''}</div>
-   ${S.canWrite?`<div class="card" style="margin-top:14px">${fAgregar()}</div><div class="card" style="margin-top:14px"><h3 style="font-size:22px">Carga masiva</h3><p class="sub">Sube la planilla de carga con vehículos y neumáticos actuales. Se revisa antes de guardar.</p><label class="btn" for="fimp" style="display:inline-flex;align-items:center;margin:8px 0 0">Importar planilla Excel</label><input type="file" id="fimp" accept=".xlsx,.xls" hidden></div>`:''}</section>`;
+   ${S.canWrite?`<div class="card" style="margin-top:14px">${fAgregar()}</div><div class="card" style="margin-top:14px"><h3>Carga masiva</h3><p class="sub">Sube la planilla de carga con vehículos y neumáticos actuales. Se revisa antes de guardar.</p><label class="btn" for="fimp" style="display:inline-flex;align-items:center;margin:8px 0 0">Importar planilla Excel</label><input type="file" id="fimp" accept=".xlsx,.xls" hidden></div>`:''}</section>`;
   const v=S.sel&&S.veh[S.sel];
-  const det=v?vDetalle(S.sel,v):`<section class="card empty"><h2 style="font-size:28px;color:var(--ink)">Elige un vehículo</h2><p>Toca una patente para ver su diagrama de neumáticos y registrar rotaciones, cambios o retiros.</p></section>`;
+  const det=v?vDetalle(S.sel,v):`<section class="card empty"><h2 style="color:var(--ink)">Elige un vehículo</h2><p>Toca una patente para ver su diagrama de neumáticos y registrar rotaciones, cambios o retiros.</p></section>`;
   return `<div class="grid ${v?'det':''}">${side}${det}</div>`;
 }
 function fAgregar(){const f=S.form;
-  return `<h3 style="font-size:22px">Agregar vehículo</h3>
-  <form id="fadd"><label for="pat">Patente</label><input id="pat" name="pat" required placeholder="Ej: ABCD12" autocapitalize="characters">
-  <label>Tipo</label><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${f.tipo===k?'on':''}" data-tipo="${k}">${t.n}</button>`).join('')}</div>
-  <label>Ejes (desde adelante)</label><div class="axed">${f.e.map((d,i)=>`<div>Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" data-ax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d===1?'on':''}" data-ax="${i}" data-d="1">Dual</button><button type="button" class="chip ${d===2?'on':''}" data-ax="${i}" data-d="2" title="Una sola rueda al centro (moto)">Central</button></div>`).join('')}
-  <div><button type="button" class="btn sm" data-axn="1">+ eje</button><button type="button" class="btn sm" data-axn="-1" ${f.e.length<2?'disabled':''}>− eje</button></div></div>
+  return `<h3>Agregar vehículo</h3>
+  <form id="fadd"><label for="pat">Patente</label><input id="pat" name="pat" required placeholder="Ej: ABCD12" autocapitalize="characters" autocomplete="off" spellcheck="false">
+  <fieldset class="grp"><legend>Tipo</legend><div class="chips">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" class="chip ${f.tipo===k?'on':''}" aria-pressed="${f.tipo===k}" data-tipo="${k}">${t.n}</button>`).join('')}</div></fieldset>
+  <fieldset class="grp"><legend>Ejes (desde adelante)</legend><div class="axed">${f.e.map((d,i)=>`<div role="group" aria-label="Eje ${i+1}">Eje ${i+1} <button type="button" class="chip ${d?'':'on'}" aria-pressed="${!d}" data-ax="${i}" data-d="0">Simple</button><button type="button" class="chip ${d===1?'on':''}" aria-pressed="${d===1}" data-ax="${i}" data-d="1">Dual</button><button type="button" class="chip ${d===2?'on':''}" aria-pressed="${d===2}" data-ax="${i}" data-d="2" title="Una sola rueda al centro (moto)">Central</button></div>`).join('')}
+  <div><button type="button" class="btn sm" data-axn="1">+ eje</button><button type="button" class="btn sm" data-axn="-1" ${f.e.length<2?'disabled':''}>− eje</button></div></div></fieldset>
   <div class="row2"><div><label for="rep">Repuestos</label><select id="rep" name="rep">${[0,1,2].map(n=>`<option ${f.rep==n?'selected':''}>${n}</option>`).join('')}</select></div>
   <div><label for="uni">Unidad</label><select id="uni" name="uni"><option value="0" ${f.r?'':'selected'}>Con cabina</option><option value="1" ${f.r?'selected':''}>Rampla / remolque</option></select></div></div>
-  <label for="ali">Nombre o nota (opcional)</label><input id="ali" name="ali" placeholder="Ej: Rampla 07 · Santiago">
+  <label for="ali">Nombre o nota (opcional)</label><input id="ali" name="ali" placeholder="Ej: Rampla 07 · Santiago" autocomplete="off">
   <div class="acts"><button class="btn pri" type="submit">Agregar</button></div></form>`}
 /* ===== Vista 3D realista (three.js, se carga solo si se activa) ===== */
 let T3=null,L3=null;
@@ -285,14 +308,14 @@ function load3D(){if(window.THREE&&THREE.OrbitControls)return Promise.resolve();
   const sc=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
   L3=sc('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').then(()=>sc('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')).catch(e=>{L3=null;throw e});return L3}
 function view3D(){return `<div class="st3" id="st3host"><div class="ld3">Cargando 3D…</div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span class="sub">Arrastra para girar · pellizca para acercar</span><button class="btn sm" data-reset3>Centrar vista</button></div>`}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span class="sub">Arrastra para girar y pellizca para acercar</span><button class="btn sm" data-reset3>Centrar vista</button></div>`}
 function draw3(){if(T3)T3.r.render(T3.s,T3.c)}
 function init3D(){const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-  R.outputEncoding=THREE.sRGBEncoding;const s=new THREE.Scene();s.background=new THREE.Color(0xD5DADF);
+  R.outputEncoding=THREE.sRGBEncoding;const dk=matchMedia('(prefers-color-scheme: dark)').matches;const s=new THREE.Scene();s.background=new THREE.Color(dk?0x262C32:0xD5DADF);
   s.add(new THREE.HemisphereLight(0xffffff,0x8a939b,0.75));const d=new THREE.DirectionalLight(0xffffff,0.85);d.position.set(-8,14,-6);d.castShadow=true;d.shadow.mapSize.set(1024,1024);
   Object.assign(d.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});s.add(d);const d2=new THREE.DirectionalLight(0xffffff,0.35);d2.position.set(8,6,8);s.add(d2);
-  const g=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xC9CFD4,roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
-  const gr=new THREE.GridHelper(80,40,0xB4BCC3,0xBDC4CA);gr.position.y=0.002;s.add(gr);
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:dk?0x2E353B:0xC9CFD4,roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+  const gr=new THREE.GridHelper(80,40,dk?0x3A4148:0xB4BCC3,dk?0x343B42:0xBDC4CA);gr.position.y=0.002;s.add(gr);
   const c=new THREE.PerspectiveCamera(35,1,0.1,200);const ct=new THREE.OrbitControls(c,R.domElement);ct.enablePan=false;ct.minDistance=5;ct.maxDistance=40;ct.maxPolarAngle=Math.PI/2.08;ct.addEventListener('change',draw3);
   let p0=null;R.domElement.addEventListener('pointerdown',e=>{p0=[e.clientX,e.clientY]});
   R.domElement.addEventListener('pointerup',e=>{if(!p0||Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>6||!T3.g)return;const r=R.domElement.getBoundingClientRect();
@@ -333,7 +356,7 @@ function build3(v){const g0=T3.g;if(g0){T3.s.remove(g0);g0.traverse(o=>{if(o.geo
   const cyl=(r,l,x,y,z,m,ax='x',seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,seg),m);if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='z')o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
   const plane=(w,h,x,y,z,ry,t)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.6}));o.position.set(x,y,z);o.rotation.y=ry;G.add(o);return o};
   const pos=v.pos||{},ej=v.ejes||[],n=ej.length,t=v.tipo||'';
-  const ring={nuevo:0x0F7B8A,rotado:0x3B6FD6,reparado:0x8A5CD6,revisar:0xF2A900,ok:0x5B6670,inicial:0x5B6670};
+  const ring={nuevo:0x23803A,rotado:0x0E7C8A,reparado:0xA35200,revisar:0xF2A900,ok:0x5B6670,inicial:0x5B6670},SEL=0x1A2BC8;
   const moto=ej.includes(2),van=t==='camioneta',R=moto?0.31:van?0.34:0.5,TW=moto?0.11:van?0.21:0.3;
   let zs;
   if(moto)zs=ej.map((_,i)=>i===0?-0.72:0.72+(i-1)*0.9);
@@ -342,11 +365,11 @@ function build3(v){const g0=T3.g;if(g0){T3.s.remove(g0);g0.traverse(o=>{if(o.geo
   else if(t.startsWith('tracto'))zs=ej.map((_,i)=>i===0?-2.15:2.3-(n-1-i)*1.36);
   else zs=ej.map((_,i)=>i===0?-2.5:2.7-(n-1-i)*1.36);
   const tire=(p,x,z,side)=>{const o=pos[p]||{},on=S.pick.has(p),grp=new THREE.Group();grp.position.set(x,R,z);grp.userData.p=p;G.add(grp);
-    if(o.estado==='vacio'){const gh=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,24),new THREE.MeshBasicMaterial({color:on?0xDD1B19:0x8a939b,wireframe:true}));gh.rotation.z=Math.PI/2;grp.add(gh);return}
-    const tr=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,36),on?mat(0x3a2a20,{roughness:.8,emissive:0xDD1B19,emissiveIntensity:.55}):mat(0x202326,{roughness:.92}));tr.rotation.z=Math.PI/2;tr.castShadow=true;grp.add(tr);
+    if(o.estado==='vacio'){const gh=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,24),new THREE.MeshBasicMaterial({color:on?SEL:0x8a939b,wireframe:true}));gh.rotation.z=Math.PI/2;grp.add(gh);return}
+    const tr=new THREE.Mesh(new THREE.CylinderGeometry(R,R,TW,36),on?mat(0x3a2a20,{roughness:.8,emissive:SEL,emissiveIntensity:.55}):mat(0x202326,{roughness:.92}));tr.rotation.z=Math.PI/2;tr.castShadow=true;grp.add(tr);
     const rim=new THREE.Mesh(new THREE.CylinderGeometry(R*.6,R*.6,TW+0.012,28),mat(0xC9CED3,MET));rim.rotation.z=Math.PI/2;grp.add(rim);
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(R*.2,R*.24,TW+0.06,16),mat(0x9aa1a8,MET));hub.rotation.z=Math.PI/2;grp.add(hub);
-    const rc=on?0xDD1B19:ring[o.estado];if(rc){const tor=new THREE.Mesh(new THREE.TorusGeometry(R*.8,R*.075,10,40),new THREE.MeshStandardMaterial({color:rc,emissive:rc,emissiveIntensity:.35,roughness:.4}));tor.rotation.y=Math.PI/2;tor.position.x=side*(TW/2+0.01);grp.add(tor)}};
+    const rc=on?SEL:ring[o.estado];if(rc){const tor=new THREE.Mesh(new THREE.TorusGeometry(R*.8,R*.075,10,40),new THREE.MeshStandardMaterial({color:rc,emissive:rc,emissiveIntensity:.35,roughness:.4}));tor.rotation.y=Math.PI/2;tor.position.x=side*(TW/2+0.01);grp.add(tor)}};
   if(moto){/* motocicleta de reparto */const RED=0xDD1B19,BL=0x1A2BC8;
     ej.forEach((d,i)=>tire(`E${i+1}-C`,0,zs[i],-1));
     const zf=zs[0],zr=zs[zs.length-1];
@@ -435,13 +458,13 @@ function vDetalle(id,v){
   return `<section>
   <div class="head"><div class="chips"><button class="btn sm" data-back>← Flota</button>${S.admin?`<button class="btn sm" data-cfg>Editar configuración</button>`:''}</div>
    ${S.canWrite?(conf?`<div class="chips" style="align-items:center"><span class="sub">Dar de baja (queda registrado y se puede restaurar):</span><input id="motbaja" placeholder="Motivo" style="width:180px;min-height:40px"><button class="btn sm" data-delveh="${esc(id)}">Dar de baja</button><button class="btn sm" data-cancel>Cancelar</button></div>`:`<button class="btn sm" data-askveh="${esc(id)}">Dar de baja</button>`):''}</div>
-  <div class="hero"><span class="plate">${esc(v.patente)}</span><div style="text-align:right"><div style="font:700 22px 'Barlow Condensed',sans-serif">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</div><div style="font-size:14px;color:#C9CED3">${esc([notaSin(v.alias),posiciones(v).length+' posiciones'].filter(Boolean).join(' · '))}</div></div></div>${revMsg(v.alias)?`<div class="revbox"><b>Por revisar:</b> ${esc(revMsg(v.alias))}</div>`:''}
+  <div class="hero"><span class="plate">${esc(v.patente)}</span><div style="text-align:right"><div style="font:700 var(--t-l) 'Barlow Condensed',sans-serif">${esc(TIPOS[v.tipo]?.n||'Vehículo')}</div><div style="font-size:14px;color:#C9CED3">${esc([notaSin(v.alias),posiciones(v).length+' posiciones'].filter(Boolean).join(' · '))}</div></div></div>${revMsg(v.alias)?`<div class="revbox"><b>Por revisar:</b> ${esc(revMsg(v.alias))}</div>`:''}
   <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sub">▲ Adelante</span><button class="btn sm" data-td>${S.td?'Ver plano':'Ver en 3D'}</button></div>
    ${S.td?view3D()+reps:`<div class="truck" ${moto?'style="min-height:300px"':''}>${moto?'':'<div class="rails"></div>'}${body}${reps}</div>`}
    <div class="legend">${['nuevo','rotado','reparado','revisar','ok'].map(k=>`<span><i style="background:var(--${k})"></i>${EST[k]}</span>`).join('')}<span><i style="border:2px dashed var(--mute)"></i>Sin neumático</span></div></div>
    <div><p class="hint">${S.canWrite?'Toca uno o más neumáticos y elige la acción abajo. Para rotar, marca los dos neumáticos que se intercambian.':'Tienes acceso de solo lectura.'}</p>
-   <h3 style="font-size:20px;margin-top:14px">Últimos movimientos</h3>${ult.length?ult.map(evRow).join(''):'<p class="sub">Sin movimientos aún.</p>'}</div></div>
-  <div class="card" style="margin-top:16px"><h3 style="font-size:22px">Estado actual por posición</h3><div class="scroll"><table class="stack"><thead><tr><th>Posición</th><th>Serie</th><th>Marca / medida</th><th class="n">Profundidad</th><th>Estado</th><th class="n">Fecha</th></tr></thead><tbody>${filas}</tbody></table></div></div>
+   <h3 style="margin-top:14px">Últimos movimientos</h3>${ult.length?ult.map(evRow).join(''):'<p class="sub">Sin movimientos aún.</p>'}</div></div>
+  <div class="card" style="margin-top:16px"><h3>Estado actual por posición</h3><div class="scroll"><table class="stack"><thead><tr><th>Posición</th><th>Serie</th><th>Marca / medida</th><th class="n">Profundidad</th><th>Estado</th><th class="n">Fecha</th></tr></thead><tbody>${filas}</tbody></table></div></div>
   </section>`}
 function evRow(m){const a=ACC[m.accion]||{n:m.accion,c:'var(--ok)'};
   const det=[(m.serieSale||m.destino)&&('sale '+[m.serieSale||'s/serie',m.marcaSale,m.medidaSale].filter(Boolean).join(' ')),m.motivo&&('motivo '+m.motivo),m.serieEntra&&('entra '+m.serieEntra),m.destino&&('→ '+m.destino),m.mm!==''&&m.mm!=null&&(m.mm+' mm'),m.km&&(Number(m.km).toLocaleString('es-CL')+' km')].filter(Boolean).join(' · ');
@@ -451,20 +474,22 @@ function vHist(){
   const q=S.filtQ.toLowerCase();
   const ms=S.mov.filter(m=>(!S.filtP||m.vid===S.filtP)&&(!q||[m.serieSale,m.serieEntra,m.obs,m.posDesc,m.destino].join(' ').toLowerCase().includes(q)));
   const pats=[...new Set(S.mov.map(m=>m.vid))].sort();
+  const vis=ms.slice(0,S.hlim);
   return `<section class="card"><div class="head"><h2>Historial</h2><span class="sub">${ms.length} movimientos</span></div>
   <div class="filt"><select id="fp" aria-label="Filtrar por patente"><option value="">Todas las patentes</option>${pats.map(p=>`<option value="${esc(p)}" ${S.filtP===p?'selected':''}>${esc(S.mov.find(m=>m.vid===p)?.patente||p)}</option>`).join('')}</select>
-  <input id="fq" placeholder="Buscar serie, destino, nota…" value="${esc(S.filtQ)}"></div>
+  <input id="fq" type="search" aria-label="Buscar en el historial" placeholder="Buscar serie, destino, nota…" value="${esc(S.filtQ)}" autocomplete="off" spellcheck="false"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Patente</th><th>Acción</th><th>Posición</th><th>Detalle</th><th>Registró</th><th></th></tr></thead><tbody>
-  ${ms.map(m=>{const a=ACC[m.accion]||{n:m.accion,c:'var(--ok)'};const det=[(m.serieSale||m.destino)&&('sale '+[m.serieSale||'s/serie',m.marcaSale,m.medidaSale].filter(Boolean).join(' ')),m.motivo&&('motivo '+m.motivo),m.serieEntra&&('entra '+m.serieEntra),m.destino&&('→ '+m.destino),m.mm!==''&&m.mm!=null&&(m.mm+' mm'),m.km&&(Number(m.km).toLocaleString('es-CL')+' km'),m.obs].filter(Boolean).join(' · ');
+  ${vis.map(m=>{const a=ACC[m.accion]||{n:m.accion,c:'var(--ok)'};const det=[(m.serieSale||m.destino)&&('sale '+[m.serieSale||'s/serie',m.marcaSale,m.medidaSale].filter(Boolean).join(' ')),m.motivo&&('motivo '+m.motivo),m.serieEntra&&('entra '+m.serieEntra),m.destino&&('→ '+m.destino),m.mm!==''&&m.mm!=null&&(m.mm+' mm'),m.km&&(Number(m.km).toLocaleString('es-CL')+' km'),m.obs].filter(Boolean).join(' · ');
    const c=S.confirm==='mov:'+m.id;
    return `<tr><td class="n">${esc(fmtF(m.fecha))}</td><td><b>${esc(m.patente)}</b></td><td><span class="tag" style="background:${a.c}">${esc(a.n)}</span></td><td>${esc(m.posDesc)}</td><td>${esc(det)}</td><td>${esc(nom(m.uid))}</td><td>${S.admin&&m.accion!=='eliminacion'?(c?`<input id="motmov" placeholder="Motivo" style="width:120px;min-height:36px"> <button class="btn sm" data-delmov="${esc(m.id)}">Eliminar</button> <button class="btn sm" data-cancel>No</button>`:`<button class="btn sm" data-askmov="${esc(m.id)}" aria-label="Eliminar movimiento">✕</button>`):''}</td></tr>`}).join('')}
-  </tbody></table></div>${ms.length?'':'<div class="empty">No hay movimientos con ese filtro.</div>'}
+  </tbody></table></div>${ms.length>vis.length?`<button type="button" class="btn" data-hmas style="width:100%;margin-top:10px">Ver más (${ms.length-vis.length} restantes)</button>`:''}${ms.length?'':'<div class="empty">No hay movimientos con ese filtro.</div>'}
   <p class="note">Solo el administrador puede eliminar movimientos, y cada eliminación queda registrada en el historial con quién, cuándo y por qué.</p></section>`}
 function renderBar(){
   const n=S.pick.size;const show=S.tab==='flota'&&S.sel&&S.canWrite&&n>0;
-  $('#bar').innerHTML=show?`<div class="bar-act"><div class="bt"><span>${n} neumático${n>1?'s':''} marcado${n>1?'s':''}</span><button class="btn" data-clear style="min-height:40px;border:0;background:none;color:var(--mute);font-size:15px">Limpiar</button></div>
-   <button class="btn pri" data-act="inicial">Registrar actual</button>
-   <button class="btn" data-act="rotar" ${n===2?'':'disabled'} title="Marca exactamente 2">Rotar</button>
+  const ayuda=n===1?'Para rotar, marca otro':n>2?'Para rotar, marca solo 2':'';
+  $('#bar').innerHTML=show?`<div class="bar-act"><div class="bt"><span>${n} neumático${n>1?'s':''} marcado${n>1?'s':''}${ayuda?`<small>${ayuda}</small>`:''}</span><button class="btn" data-clear style="min-height:40px;border:0;background:none;color:var(--mute);font-size:15px">Limpiar</button></div>
+   <button class="btn" data-act="inicial">Cargar montados hoy</button>
+   <button class="btn" data-act="rotar" ${n===2?'':'disabled'}>Rotar</button>
    <button class="btn" data-act="cambiar">Cambiar</button>
    <button class="btn" data-act="inspeccion">Inspección</button>
    <button class="btn" data-act="reparar">Reparar</button>
@@ -478,24 +503,24 @@ function abrir(act){
   if(act==='rotar')cuerpo=`<p>Se intercambian:<br><b>${esc(lab(ps[0]))}</b> ${esc(pos[ps[0]]?.serie||'')}<br>⇅<br><b>${esc(lab(ps[1]))}</b> ${esc(pos[ps[1]]?.serie||'')}</p>`;
   const DEST=['Reciclaje','Bodega','Reparación externa','Recauchaje','Desecho'];
   const sale=(p,titulo)=>{const c=pos[p]||{};return `<fieldset class="fs out"><legend>${titulo} · ${esc(lab(p))}</legend>
-    <div class="row2"><div><label for="ss_${p}">Serie</label><input id="ss_${p}" name="ss_${p}" value="${esc(c.serie||'')}" placeholder="N° de serie o fuego"></div><div><label for="sd_${p}">Destino</label><select id="sd_${p}" name="sd_${p}">${DEST.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
+    <div class="row2"><div><label for="ss_${p}">Serie</label><input id="ss_${p}" name="ss_${p}" value="${esc(c.serie||'')}" placeholder="N° de serie o fuego" autocomplete="off" spellcheck="false"></div><div><label for="sd_${p}">Destino</label><select id="sd_${p}" name="sd_${p}">${DEST.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
     <div class="row2"><div><label for="sm_${p}">Marca</label><input id="sm_${p}" name="sm_${p}" value="${esc(c.marca||'')}"></div><div><label for="sme_${p}">Medida</label><input id="sme_${p}" name="sme_${p}" value="${esc(c.medida||'')}"></div></div>
     <div class="row2"><div><label for="smm_${p}">Profundidad (mm)</label><input id="smm_${p}" name="smm_${p}" inputmode="decimal" value="${esc(c.mm??'')}"></div><div><label for="smo_${p}">Motivo</label><select id="smo_${p}" name="smo_${p}">${['Desgaste','Pinchazo / daño','Rotura de flanco','Deformación','Edad','Otro'].map(o=>`<option>${o}</option>`).join('')}</select></div></div></fieldset>`};
-  if(act==='cambiar')cuerpo=ps.map(p=>sale(p,'Neumático que SALE')+`<fieldset class="fs in"><legend>Neumático que ENTRA · ${esc(lab(p))}</legend><label for="s_${p}">Serie</label><input id="s_${p}" name="s_${p}" placeholder="N° de serie o fuego"></fieldset>`).join('')+
-    `<div class="row2"><div><label for="fm">Marca (entra)</label><input id="fm" name="marca" placeholder="Ej: Michelin"></div><div><label for="fme">Medida (entra)</label><input id="fme" name="medida" placeholder="Ej: 295/80 R22.5"></div></div>`;
+  if(act==='cambiar')cuerpo=`<fieldset class="fs in"><legend>${ps.length>1?'Para todos los que entran':'Neumático que entra'}</legend><div class="row2"><div><label for="fm">Marca</label><input id="fm" name="marca" placeholder="Ej: Michelin"></div><div><label for="fme">Medida</label><input id="fme" name="medida" placeholder="Ej: 295/80 R22.5"></div></div></fieldset>`+
+    ps.map(p=>sale(p,'Sale')+`<fieldset class="fs in"><legend>Entra · ${esc(lab(p))}</legend><label for="s_${p}">Serie</label><input id="s_${p}" name="s_${p}" placeholder="N° de serie o fuego" autocomplete="off" spellcheck="false"></fieldset>`).join('');
   if(act==='retirar')cuerpo=`<p class="hint">La posición quedará sin neumático hasta que registres un cambio.</p>`+ps.map(p=>sale(p,'Neumático retirado')).join('');
-  if(act==='inicial')cuerpo=`<p class="hint">Registra los neumáticos que el vehículo ya tiene montados hoy (no cuenta como cambio).</p>`+ps.map(p=>`<label for="s_${p}">Serie · ${esc(lab(p))}</label><input id="s_${p}" name="s_${p}" value="${esc(pos[p]?.serie||'')}" placeholder="N° de serie o fuego">`).join('')+
+  if(act==='inicial')cuerpo=`<p class="hint">Registra los neumáticos que el vehículo ya tiene montados hoy (no cuenta como cambio).</p>`+ps.map(p=>`<label for="s_${p}">Serie · ${esc(lab(p))}</label><input id="s_${p}" name="s_${p}" value="${esc(pos[p]?.serie||'')}" placeholder="N° de serie o fuego" autocomplete="off" spellcheck="false">`).join('')+
     `<div class="row2"><div><label for="fm">Marca</label><input id="fm" name="marca" placeholder="Ej: Michelin"></div><div><label for="fme">Medida</label><input id="fme" name="medida" placeholder="Ej: 295/80 R22.5"></div></div>
      <label for="fmm">Profundidad (mm)</label><input id="fmm" name="mm" inputmode="decimal" placeholder="Ej: 12">`;
   if(act==='inspeccion')cuerpo=`<div class="row2"><div><label for="fmm">Profundidad (mm)</label><input id="fmm" name="mm" inputmode="decimal" placeholder="Ej: 9"></div><div><label for="fr">Resultado</label><select id="fr" name="res"><option>OK</option><option>Revisar</option></select></div></div>`;
   if(act==='reparar')cuerpo=`<p class="hint">Se registra la reparación en ${ps.length} posición${ps.length>1?'es':''}.</p>`;
-  $('#modal').innerHTML=`<div class="ov" data-close><form class="sheet" id="fact" data-act="${act}"><h3>${ACC[act].n}</h3><p class="sub">${esc(v.patente)} · ${ps.map(p=>esc(lab(p))).join(', ')}</p>${cuerpo}${comun}
+  openModal(`<div class="ov" data-close><form class="sheet" id="fact" data-act="${act}"><h3>${ACC[act].n}</h3><p class="sub">${esc(v.patente)} · ${ps.map(p=>esc(lab(p))).join(', ')}</p>${cuerpo}${comun}
    <label for="fo">Observación</label><textarea id="fo" name="obs" placeholder="Opcional"></textarea>
-   <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar</button></div></form></div>`;
+   <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar</button></div></form></div>`);
 }
 async function guardar(act,fd){
   const id=S.sel,v=S.veh[id],ps=[...S.pick],pos=v.pos||{};const g=k=>(fd.get(k)||'').toString().trim();
-  const fecha=g('fecha')||hoy(),km=g('km'),obs=g('obs');const base={vid:id,patente:v.patente,tipo:v.tipo,fecha,km,obs,uid:S.uid||'',ts:Date.now(),accion:act};
+  const fecha=g('fecha')||hoy(),km=g('km').replace(/\D/g,''),obs=g('obs');const base={vid:id,patente:v.patente,tipo:v.tipo,fecha,km,obs,uid:S.uid||'',ts:Date.now(),accion:act};
   const np={},movs=[];
   if(act==='rotar'){const[a,b]=ps,pa=norm(pos[a]||{}),pb=norm(pos[b]||{});
     np[a]={...pb,estado:pb.estado==='vacio'?'vacio':'rotado',fecha};np[b]={...pa,estado:pa.estado==='vacio'?'vacio':'rotado',fecha};
@@ -508,8 +533,18 @@ async function guardar(act,fd){
     if(act==='retirar'){np[p]=norm({estado:'vacio',fecha});Object.assign(m,salida())}
     if(act==='inspeccion'){const mm=g('mm');np[p]={...cur,mm,estado:g('res')==='Revisar'?'revisar':'ok',fecha};Object.assign(m,{serieSale:cur.serie,mm,obs:[g('res'),obs].filter(Boolean).join(' · ')})}
     m.ts=base.ts+movs.length;movs.push(m)}
-  await store.patchPos(id,np);for(const m of movs)await store.addMov(m);
+  const prev={};Object.keys(np).forEach(p=>prev[p]=pos[p]===undefined?deleteField():pos[p]);
+  const b=writeBatch(fdb);b.set(doc(fdb,'vehiculos',id),{pos:np},{merge:true});
+  const ids=movs.map(m=>{const r=doc(collection(fdb,'movimientos'));b.set(r,m);return r.id});
+  const st=await commit([b.commit()]);
+  return {st,id,ids,prev,desc:[ACC[act].n,movs.map(m=>m.posDesc).join(', '),fmtF(fecha)].join(' · ')}
 }
+/* deshacer lo recién registrado: devuelve las posiciones y borra sus movimientos, dejando constancia */
+async function deshacer(r){const v=S.veh[r.id];if(!v)return;const b=writeBatch(fdb),ts=Date.now();
+  b.set(doc(fdb,'vehiculos',r.id),{pos:r.prev},{merge:true});r.ids.forEach(x=>b.delete(doc(fdb,'movimientos',x)));
+  b.set(doc(fdb,'movimientos','elim-'+r.ids[0]),{vid:r.id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:'Deshecho por quien lo registró: '+r.desc,uid:S.uid,ts,accion:'eliminacion',ref:r.ids[0],posiciones:[],posDesc:'Registro deshecho',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});
+  try{const st=await commit([b.commit()]);toast(okTxt(st,'Registro deshecho'))}
+  catch(er){toast(er?.code==='permission-denied'?'No se pudo deshacer: falta el permiso. Pídele al administrador que elimine el registro.':'No se pudo deshacer. Revisa la señal.')}}
 
 /* eventos */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
@@ -521,14 +556,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if('reset3' in d){if(T3&&T3.g){fit3();draw3()}return}
   if('clear' in d){S.pick.clear();render();return}
   if(d.act&&t.tagName==='BUTTON'){abrir(d.act);return}
-  if('close' in d&&(e.target===t||t.tagName==='BUTTON')){$('#modal').innerHTML='';return}
+  if('close' in d){if(t.tagName==='BUTTON'){closeModal();return}if(e.target===t){cerrarSiLimpio();return}}
   if(d.tipo){const T=TIPOS[d.tipo];S.form={tipo:d.tipo,e:[...T.e],rep:T.rep,r:T.r?1:0};keepAdd();return}
   if(d.ax){S.form.e[+d.ax]=+d.d;keepAdd();return}
   if(d.axn){const f=S.form;if(+d.axn>0&&f.e.length<6)f.e.push(1);if(+d.axn<0&&f.e.length>1)f.e.pop();keepAdd();return}
-  if('cfg' in d){const v=S.veh[S.sel];S.cfg={tipo:v.tipo,e:[...(v.ejes||[])],rep:+(v.rep||0),r:+(v.r||0),alias:v.alias||''};abrirCfg();return}
-  if(d.ctipo){const T=TIPOS[d.ctipo];Object.assign(S.cfg,{tipo:d.ctipo,e:[...T.e],rep:T.rep,r:T.r?1:0,alias:$('#cali').value});abrirCfg();return}
-  if(d.cax){S.cfg.e[+d.cax]=+d.d;S.cfg.alias=$('#cali').value;abrirCfg();return}
-  if(d.caxn){const c=S.cfg;c.alias=$('#cali').value;if(+d.caxn>0&&c.e.length<6)c.e.push(1);if(+d.caxn<0&&c.e.length>1)c.e.pop();abrirCfg();return}
+  if('cfg' in d){const v=S.veh[S.sel];S.cfgDirty=false;S.cfg={tipo:v.tipo,e:[...(v.ejes||[])],rep:+(v.rep||0),r:+(v.r||0),alias:v.alias||''};abrirCfg();return}
+  if(d.ctipo){S.cfgDirty=true;const T=TIPOS[d.ctipo];Object.assign(S.cfg,{tipo:d.ctipo,e:[...T.e],rep:T.rep,r:T.r?1:0,alias:$('#cali').value});abrirCfg();return}
+  if(d.cax){S.cfgDirty=true;S.cfg.e[+d.cax]=+d.d;S.cfg.alias=$('#cali').value;abrirCfg();return}
+  if(d.caxn){S.cfgDirty=true;const c=S.cfg;c.alias=$('#cali').value;if(+d.caxn>0&&c.e.length<6)c.e.push(1);if(+d.caxn<0&&c.e.length>1)c.e.pop();abrirCfg();return}
   if(d.askveh){S.confirm='veh:'+d.askveh;render();return}if(d.askmov){S.confirm='mov:'+d.askmov;render();return}
   if('cancel' in d){S.confirm=null;render();return}
   if((d.delveh||d.alta||d.delmov)&&!navigator.onLine){toast('Necesitas conexión para esta acción');return}
@@ -537,26 +572,31 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if('frev' in d){S.fRev=!S.fRev;render();return}
   if('flimpiar' in d){S.vq='';S.fSuc='';S.fTipo='';S.fRev=false;render();return}
   if('vmas' in d){S.lim+=40;render();return}
+  if('hmas' in d){S.hlim+=200;render();return}
   if('verbajas' in d){S.verBajas=!S.verBajas;render();return}
   if(d.delmov){const mo=($('#motmov')?.value||'').trim().slice(0,200);try{await store.delMov(d.delmov,mo);S.confirm=null;toast('Movimiento eliminado y registrado')}catch(er){toast(er?.code==='permission-denied'?'Solo el administrador puede eliminar':'No se pudo eliminar')}return}
 });
-function keepAdd(){const pat=$('#pat')?.value||'',ali=$('#ali')?.value||'';render();if($('#pat'))$('#pat').value=pat;if($('#ali'))$('#ali').value=ali}
-document.addEventListener('change',e=>{if(e.target.id==='fsuc'){S.fSuc=e.target.value;render();return}if(e.target.id==='ftipo'){S.fTipo=e.target.value;render();return}if(e.target.id==='crep'||e.target.id==='cuni'){S.cfg[e.target.id==='crep'?'rep':'r']=+e.target.value;S.cfg.alias=$('#cali').value;if(e.target.id==='crep')abrirCfg();return}if(e.target.id==='rep')S.form.rep=+e.target.value;if(e.target.id==='uni')S.form.r=+e.target.value;if(e.target.id==='fp'){S.filtP=e.target.value;render()}});
-document.addEventListener('input',e=>{if(e.target.id==='vq'){S.vq=e.target.value;const pos=e.target.selectionStart;render();const q=$('#vq');q.focus();q.setSelectionRange(pos,pos);return}if(e.target.id==='fq'){S.filtQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('#fq');q.focus();q.setSelectionRange(pos,pos)}});
+function keepAdd(){render()}
+document.addEventListener('change',e=>{if(e.target.id==='fsuc'){S.fSuc=e.target.value;render();return}if(e.target.id==='ftipo'){S.fTipo=e.target.value;render();return}if(e.target.id==='crep'||e.target.id==='cuni'){S.cfgDirty=true;$('#fcfg').dataset.dirty='1';S.cfg[e.target.id==='crep'?'rep':'r']=+e.target.value;S.cfg.alias=$('#cali').value;if(e.target.id==='crep')abrirCfg();return}if(e.target.id==='rep')S.form.rep=+e.target.value;if(e.target.id==='uni')S.form.r=+e.target.value;if(e.target.id==='fp'){S.filtP=e.target.value;S.hlim=200;render()}});
+document.addEventListener('input',e=>{const mf=e.target.closest('#modal form');if(mf)mf.dataset.dirty='1';if(e.target.id==='vq'){S.vq=e.target.value;const pos=e.target.selectionStart;render();const q=$('#vq');q.focus();q.setSelectionRange(pos,pos);return}if(e.target.id==='fq'){S.filtQ=e.target.value;S.hlim=200;const pos=e.target.selectionStart;render();const q=$('#fq');q.focus();q.setSelectionRange(pos,pos)}});
+document.addEventListener('keydown',e=>{const sh=$('#modal .sheet');if(!sh)return;
+  if(e.key==='Escape'){e.preventDefault();cerrarSiLimpio();return}
+  if(e.key==='Tab'){const fs=[...sh.querySelectorAll('button:not([disabled]),input:not([type=hidden]),select,textarea,[href]')].filter(x=>x.offsetParent!==null);if(!fs.length)return;
+    const a=fs[0],z=fs[fs.length-1],ae=document.activeElement;if(e.shiftKey&&(ae===a||ae===sh)){e.preventDefault();z.focus()}else if(!e.shiftKey&&ae===z){e.preventDefault();a.focus()}}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='fadd'){const pat=f.pat.value.trim().toUpperCase(),id=pid(pat);if(!id){toast('Escribe la patente');return}
     if(S.veh[id]){toast('Esa patente ya existe');return}
     const o={patente:pat,tipo:S.form.tipo,ejes:[...S.form.e],rep:+S.form.rep,r:+S.form.r,alias:f.ali.value.trim(),pos:{},creado:Date.now(),uid:S.uid||''};
-    try{await store.saveVeh(id,o);S.sel=id;S.pick.clear();toast('Vehículo agregado');render()}catch(er){toast(er?.code==='invalid_argument'?'No tienes permiso para agregar':'No se pudo guardar')}return}
+    try{const st=await store.saveVeh(id,o);f.reset();S.sel=id;S.pick.clear();render();toast(okTxt(st,'Vehículo agregado'))}catch(er){toast(errTxt(er))}return}
   if(f.id==='fcfg'){if(!navigator.onLine){toast('Necesitas conexión para esta acción');return}
     const id=S.sel,v=S.veh[id],c={...S.cfg,alias:f.cali.value.trim().slice(0,80)},{pos,fuera}=moverPos(v,c);
     const desc=`Antes: ${TIPOS[v.tipo]?.n||v.tipo} ${ejeTxt(v.ejes||[])} rep ${v.rep||0} · Ahora: ${TIPOS[c.tipo]?.n||c.tipo} ${ejeTxt(c.e)} rep ${c.rep}`;
     const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Guardando…';
-    try{await store.cfgVeh(id,c,pos,desc,fuera);$('#modal').innerHTML='';S.pick.clear();toast('Configuración actualizada');render()}
+    try{await store.cfgVeh(id,c,pos,desc,fuera);closeModal();S.pick.clear();toast('Configuración actualizada');render()}
     catch(er){btn.disabled=false;btn.textContent='Guardar configuración';toast(er?.code==='permission-denied'?'Solo el administrador puede editar la configuración':'No se pudo guardar')}return}
   if(f.id==='fact'){const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Guardando…';
-    try{await guardar(f.dataset.act,new FormData(f));$('#modal').innerHTML='';S.pick.clear();toast('Registro guardado');render()}
-    catch(er){btn.disabled=false;btn.textContent='Guardar';toast(er?.code==='quota_exceeded'?'Se llenó la base de datos':er?.code==='invalid_argument'?'No tienes permiso para registrar':'No se pudo guardar, reintenta')}}
+    try{const r=await guardar(f.dataset.act,new FormData(f));closeModal();S.pick.clear();render();toast(okTxt(r.st,'Registro guardado'),{label:'Deshacer',fn:()=>deshacer(r),ms:10000})}
+    catch(er){btn.disabled=false;btn.textContent='Guardar';toast(errTxt(er))}}
 });
 
 /* exportar */
@@ -616,29 +656,29 @@ async function importar(d){
   for(let i=0;i<ops.length;i+=400){const b=writeBatch(fdb);ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}}
 let IMP=null;
 function vistaImport(d){IMP=d;const nv=Object.keys(d.veh).filter(id=>!S.veh[id]).length;const li=a=>a.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')+(a.length>40?`<li>… y ${a.length-40} más</li>`:'');
-  $('#modal').innerHTML=`<div class="ov" data-close><div class="sheet"><h3>Revisión de la planilla</h3>
+  openModal(`<div class="ov" data-close><div class="sheet"><h3>Revisión de la planilla</h3>
    <p><b>${nv}</b> vehículos nuevos · <b>${d.tires.length}</b> neumáticos</p>
    ${d.errs.length?`<p style="color:#c0392b;font-weight:600">${d.errs.length} error${d.errs.length>1?'es':''}: corrígelos en el Excel y vuelve a subirlo.</p><ul class="sub">${li(d.errs)}</ul>`:'<p style="color:var(--nuevo);font-weight:600">Todo listo para cargar.</p>'}
    ${d.avisos.length?`<p style="font-weight:600">Avisos (no impiden la carga)</p><ul class="sub">${li(d.avisos)}</ul>`:''}
-   <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" id="impok" ${d.errs.length||(!nv&&!d.tires.length)?'disabled':''}>Cargar todo</button></div></div></div>`}
+   <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" id="impok" ${d.errs.length||(!nv&&!d.tires.length)?'disabled':''}>Cargar todo</button></div></div></div>`)}
 document.addEventListener('change',async e=>{if(e.target.id!=='fimp')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   if(!window.XLSX){toast('Espera un momento y vuelve a intentar');return}
   try{const wb=XLSX.read(await f.arrayBuffer());vistaImport(leerPlanilla(wb))}catch(er){toast('No se pudo leer el archivo')}});
 document.addEventListener('click',async e=>{if(e.target.id!=='impok'||!IMP)return;
   if(!navigator.onLine){toast('Necesitas conexión para la carga masiva');return}
   const b=e.target;b.disabled=true;b.textContent='Cargando…';
-  try{await importar(IMP);$('#modal').innerHTML='';IMP=null;toast('Carga completa');render()}
+  try{await importar(IMP);closeModal();IMP=null;toast('Carga completa');render()}
   catch(er){b.disabled=false;b.textContent='Cargar todo';toast(er?.code==='permission-denied'?'Tu correo no está autorizado':'No se pudo completar la carga')}});
 
 /* inicio */
 let unsubs=[];
-const online=()=>sync(navigator.onLine?'on':'',navigator.onLine?'En línea · compartido con el equipo':'Sin señal: lo que registres se sube al volver la conexión');
+const online=()=>sync(navigator.onLine?'on':'',navigator.onLine?'En línea, compartido con el equipo':'Sin señal: lo que registres se sube al volver la conexión');
 addEventListener('online',online);addEventListener('offline',online);
 onAuthStateChanged(auth,u=>{
-  unsubs.forEach(f=>f());unsubs=[];
+  unsubs.forEach(f=>f());unsubs=[];S.authErr=null;
   if(!u){S.uid=null;S.veh={};S.mov=[];S.sel=null;$('#login').hidden=false;$('#salir').hidden=true;sync('','Sin sesión');render();return}
   S.uid=u.email;S.admin=ADMINS.includes(String(u.email||'').toLowerCase());$('#login').hidden=true;$('#salir').hidden=false;sync('','Conectando…');
-  const err=er=>sync('off',er?.code==='permission-denied'?'Tu correo ('+u.email+') no está autorizado. Pide que lo agreguen.':'Se perdió la conexión; recarga la página');
+  const err=er=>{if(er?.code==='permission-denied'){S.authErr=u.email;sync('off','Sin acceso');render()}else sync('off','Se perdió la conexión. Recarga la página.')};
   unsubs.push(store.subVeh((o,md)=>{S.veh=o;if(S.sel&&!o[S.sel])S.sel=null;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
   unsubs.push(store.subMov((l,md)=>{S.mov=l;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
 });
