@@ -541,8 +541,9 @@ async function guardar(act,fd){
 }
 /* deshacer lo recién registrado: devuelve las posiciones y borra sus movimientos, dejando constancia */
 async function deshacer(r){const v=S.veh[r.id];if(!v)return;const b=writeBatch(fdb),ts=Date.now();
-  b.set(doc(fdb,'vehiculos',r.id),{pos:r.prev},{merge:true});r.ids.forEach(x=>b.delete(doc(fdb,'movimientos',x)));
-  b.set(doc(fdb,'movimientos','elim-'+r.ids[0]),{vid:r.id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:'Deshecho por quien lo registró: '+r.desc,uid:S.uid,ts,accion:'eliminacion',ref:r.ids[0],posiciones:[],posDesc:'Registro deshecho',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''});
+  b.set(doc(fdb,'vehiculos',r.id),{pos:r.prev},{merge:true});
+  r.ids.forEach((x,k)=>{b.delete(doc(fdb,'movimientos',x));
+    b.set(doc(fdb,'movimientos','elim-'+x),{vid:r.id,patente:v.patente,tipo:v.tipo,fecha:hoy(),km:'',obs:'Deshecho por quien lo registró: '+r.desc,uid:S.uid,ts:ts+k,accion:'eliminacion',ref:x,posiciones:[],posDesc:'Registro deshecho',serieSale:'',serieEntra:'',marca:'',medida:'',mm:'',destino:''})});
   try{const st=await commit([b.commit()]);toast(okTxt(st,'Registro deshecho'))}
   catch(er){toast(er?.code==='permission-denied'?'No se pudo deshacer: falta el permiso. Pídele al administrador que elimine el registro.':'No se pudo deshacer. Revisa la señal.')}}
 
