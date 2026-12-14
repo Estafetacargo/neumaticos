@@ -175,6 +175,7 @@ const TIPOS={
  otro:{n:'Personalizado',e:[0,1],rep:0}
 };
 const ADMINS=['cbarodri2811@gmail.com','adquisiciones@estafetaexpress.cl'];
+const LECTORES=['invitado@estafetaexpress.cl'];
 const ACC={editar:{n:'Datos corregidos',c:'#6B5B95'},stock:{n:'Movimiento de stock',c:'#0E7490'},baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'var(--nuevo)'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},config:{n:'Configuración editada',c:'#5B4BA8'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
 const EST={inicial:'Carga inicial',nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
 const S={vq:'',fSuc:'',fTipo:'',fRev:false,lim:20,hlim:200,authErr:null,veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null,td:false,rot:-32,tilt:58};
@@ -716,7 +717,7 @@ addEventListener('online',online);addEventListener('offline',online);
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];S.authErr=null;
   if(!u){S.uid=null;S.veh={};S.mov=[];S.sel=null;$('#login').hidden=false;$('#salir').hidden=true;sync('','Sin sesión');render();return}
-  S.uid=u.email;S.admin=ADMINS.includes(String(u.email||'').toLowerCase());$('#login').hidden=true;$('#salir').hidden=false;sync('','Conectando…');
+  S.uid=u.email;S.admin=ADMINS.includes(String(u.email||'').toLowerCase());S.canWrite=!LECTORES.includes(String(u.email||'').toLowerCase());if(!S.canWrite)S.pick.clear();$('#login').hidden=true;$('#salir').hidden=false;sync('','Conectando…');
   const err=er=>{if(er?.code==='permission-denied'){S.authErr=u.email;sync('off','Sin acceso');render()}else sync('off','Se perdió la conexión. Recarga la página.')};
   unsubs.push(store.subVeh((o,md)=>{S.veh=o;if(S.sel&&!o[S.sel])S.sel=null;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
   unsubs.push(store.subMov((l,md)=>{S.mov=l;if(!md.fromCache)online();if(!$('#modal').innerHTML)render()},err));
