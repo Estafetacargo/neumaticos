@@ -132,6 +132,8 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ev .meta{font-size:13px;color:var(--mute)}
 @media(max-width:600px){header h1{font-size:23px}.brand img{width:52px;height:33px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.t,.sc3{transition:none}}
+.tpos tbody tr{border-top:2px solid var(--line)}.tpos tbody tr:first-child{border-top:0}.tpos td:first-child{font-weight:700}
+@media(max-width:600px){.tpos tbody tr{border-top:0;border-bottom:2px dashed var(--line);margin-bottom:6px}.tpos tbody tr:last-child{border-bottom:0}.tpos td:first-child{padding-inline-start:0;font-size:15px;color:var(--ink)}.tpos td:first-child::before{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -173,7 +175,7 @@ const TIPOS={
  otro:{n:'Personalizado',e:[0,1],rep:0}
 };
 const ADMINS=['cbarodri2811@gmail.com','adquisiciones@estafetaexpress.cl'];
-const ACC={stock:{n:'Movimiento de stock',c:'#0E7490'},baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'var(--nuevo)'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},config:{n:'Configuración editada',c:'#5B4BA8'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
+const ACC={editar:{n:'Datos corregidos',c:'#6B5B95'},stock:{n:'Movimiento de stock',c:'#0E7490'},baja:{n:'Baja de vehículo',c:'#B3261E'},alta:{n:'Vehículo restaurado',c:'var(--nuevo)'},eliminacion:{n:'Registro eliminado',c:'#6B7280'},config:{n:'Configuración editada',c:'#5B4BA8'},inicial:{n:'Carga inicial',c:'var(--ok)'},rotar:{n:'Rotación',c:'var(--rotado)'},cambiar:{n:'Cambio',c:'var(--nuevo)'},reparar:{n:'Reparación',c:'var(--reparado)'},retirar:{n:'Retiro',c:'#c0392b'},inspeccion:{n:'Inspección',c:'var(--ok)'}};
 const EST={inicial:'Carga inicial',nuevo:'Nuevo',rotado:'Rotado',reparado:'Reparado',revisar:'Revisar',ok:'Inspeccionado OK',vacio:'Sin neumático','':'Sin registro'};
 const S={vq:'',fSuc:'',fTipo:'',fRev:false,lim:20,hlim:200,authErr:null,veh:{},mov:[],sel:null,pick:new Set(),tab:'flota',canWrite:true,names:{},uid:null,user:null,dl:null,form:{tipo:'tracto64',e:[0,1,1],rep:0,r:0},filtP:'',filtQ:'',confirm:null,td:false,rot:-32,tilt:58};
 try{S.td=localStorage.getItem('neum3d')==='1'}catch(e){}
@@ -226,7 +228,7 @@ function abrirCfg(){const v=S.veh[S.sel],c=S.cfg,{fuera}=moverPos(v,c);
   <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar configuración</button></div></form></div>`);if(S.cfgDirty)$('#fcfg').dataset.dirty='1'}
 const revMsg=a=>{const m=/^REVISAR:\s*([^|]*)/i.exec(a||'');return m?m[1].trim():''};
 const notaSin=a=>String(a||'').replace(/^REVISAR:[^|]*\|?\s*/i,'');
-const norm=o=>({serie:o.serie||'',marca:o.marca||'',medida:o.medida||'',mm:o.mm??'',estado:o.estado||'',fecha:o.fecha||''});
+const norm=o=>({serie:o.serie||'',cod:o.cod||'',marca:o.marca||'',medida:o.medida||'',mm:o.mm??'',estado:o.estado||'',fecha:o.fecha||''});
 
 /* almacenamiento: Firebase (funciona sin señal; sube al volver la conexión) */
 const errTxt=er=>er?.code==='permission-denied'?'Tu correo no tiene permiso para esto. Pídele acceso al administrador.'
@@ -454,7 +456,7 @@ function vDetalle(id,v){
   const moto=(v.ejes||[]).includes(2);const body=moto?`<div class="front">▲ Adelante</div>${ax.join('<div class="sp"></div>')}`:v.r?`<div class="front">▲ Adelante</div><div class="king">Enganche (quinta rueda)</div><div class="sp"></div>${ax.join('')}`
     :`<div class="front">▲ Adelante</div><div class="cab">CABINA</div>${ax[0]||''}<div class="sp"></div>${ax.slice(1).join('')}`;
   const reps=v.rep?`<div class="rep">Repuesto ${Array.from({length:v.rep},(_,k)=>tire('REP'+(k+1))).join('')}</div>`:'';
-  const filas=posiciones(v).map(p=>{const o=pos[p]||{};return `<tr><td>${esc(lab(p))}</td><td>${esc(o.serie)}</td><td>${esc([o.cod,o.marca,o.medida].filter(Boolean).join(' · '))}</td><td class="n">${o.mm!==''&&o.mm!=null?esc(o.mm)+' mm':''}</td><td>${esc(EST[o.estado||''])}</td><td class="n">${esc(fmtF(o.fecha))}</td></tr>`}).join('');
+  const filas=posiciones(v).map(p=>{const o=pos[p]||{};return `<tr><td>${esc(lab(p))}</td><td>${esc(o.serie)}</td><td>${esc([o.cod,o.marca,o.medida].filter(Boolean).join(' · '))}</td><td class="n">${o.mm!==''&&o.mm!=null?esc(o.mm)+' mm':''}</td><td>${esc(EST[o.estado||''])}</td><td class="n">${esc(fmtF(o.fecha))}</td><td>${S.canWrite&&o.estado!=='vacio'&&(o.serie||o.cod||o.marca||o.estado)?`<button class="btn sm" data-editp="${p}" aria-label="Editar datos de ${esc(lab(p))}">Editar</button>`:''}</td></tr>`}).join('');
   const ult=S.mov.filter(m=>m.vid===id).slice(0,8);
   const conf=S.confirm==='veh:'+id;
   return `<section>
@@ -466,7 +468,7 @@ function vDetalle(id,v){
    <div class="legend">${['nuevo','rotado','reparado','revisar','ok'].map(k=>`<span><i style="background:var(--${k})"></i>${EST[k]}</span>`).join('')}<span><i style="border:2px dashed var(--mute)"></i>Sin neumático</span></div></div>
    <div><p class="hint">${S.canWrite?'Toca uno o más neumáticos y elige la acción abajo. Para rotar, marca los dos neumáticos que se intercambian.':'Tienes acceso de solo lectura.'}</p>
    <h3 style="margin-top:14px">Últimos movimientos</h3>${ult.length?ult.map(evRow).join(''):'<p class="sub">Sin movimientos aún.</p>'}</div></div>
-  <div class="card" style="margin-top:16px"><h3>Estado actual por posición</h3><div class="scroll"><table class="stack"><thead><tr><th>Posición</th><th>Serie</th><th>Código · marca · medida</th><th class="n">Profundidad</th><th>Estado</th><th class="n">Fecha</th></tr></thead><tbody>${filas}</tbody></table></div></div>
+  <div class="card" style="margin-top:16px"><h3>Estado actual por posición</h3><div class="scroll"><table class="stack tpos"><thead><tr><th>Posición</th><th>Serie</th><th>Código · marca · medida</th><th class="n">Profundidad</th><th>Estado</th><th class="n">Fecha</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></div>
   </section>`}
 function evRow(m){const a=ACC[m.accion]||{n:m.accion,c:'var(--ok)'};
   const det=[(m.serieSale||m.destino)&&('sale '+[m.serieSale||'s/serie',m.marcaSale,m.medidaSale].filter(Boolean).join(' ')),m.motivo&&('motivo '+m.motivo),m.serieEntra&&('entra '+m.serieEntra),m.destino&&('→ '+m.destino),m.mm!==''&&m.mm!=null&&(m.mm+' mm'),m.km&&(Number(m.km).toLocaleString('es-CL')+' km'),(m.cod||m.codSale)&&('cód. '+[m.codSale,m.cod].filter(Boolean).join(' → ')),m.origen&&('origen '+m.origen),m.oc&&('OC '+m.oc),m.resp&&('llevó '+m.resp)].filter(Boolean).join(' · ');
@@ -511,6 +513,7 @@ function renderBar(){
   const ayuda=n===1?'Para rotar, marca otro':n>2?'Para rotar, marca solo 2':'';
   $('#bar').innerHTML=show?`<div class="bar-act"><div class="bt"><span>${n} neumático${n>1?'s':''} marcado${n>1?'s':''}${ayuda?`<small>${ayuda}</small>`:''}</span><button class="btn" data-clear style="min-height:40px;border:0;background:none;color:var(--mute);font-size:15px">Limpiar</button></div>
    <button class="btn" data-act="inicial">Cargar montados hoy</button>
+   <button class="btn" data-act="editar">Editar datos</button>
    <button class="btn" data-act="rotar" ${n===2?'':'disabled'}>Rotar</button>
    <button class="btn" data-act="cambiar">Cambiar</button>
    <button class="btn" data-act="inspeccion">Inspección</button>
@@ -538,8 +541,11 @@ function abrir(act){
     `<div class="row3"><div><label for="fcod">Código Estafeta</label><input id="fcod" name="cod" placeholder="Ej: CATNEN4069" autocomplete="off" spellcheck="false"></div><div><label for="fm">Marca</label><input id="fm" name="marca" placeholder="Ej: Michelin"></div><div><label for="fme">Medida</label><input id="fme" name="medida" placeholder="Ej: 295/80 R22.5"></div></div>
      <label for="fmm">Profundidad (mm)</label><input id="fmm" name="mm" inputmode="decimal" placeholder="Ej: 12">`;
   if(act==='inspeccion')cuerpo=`<div class="row2"><div><label for="fmm">Profundidad (mm)</label><input id="fmm" name="mm" inputmode="decimal" placeholder="Ej: 9"></div><div><label for="fr">Resultado</label><select id="fr" name="res"><option>OK</option><option>Revisar</option></select></div></div>`;
+  if(act==='editar')cuerpo=`<p class="hint">Corrige los datos del neumático montado. No cambia su estado ni cuenta como cambio; queda registrado en el historial.</p>`+ps.map(p=>{const c=pos[p]||{};return `<fieldset class="fs in"><legend>${esc(lab(p))}</legend>
+    <div class="row2"><div><label for="es_${p}">Serie</label><input id="es_${p}" name="es_${p}" value="${esc(c.serie||'')}" autocomplete="off" spellcheck="false"></div><div><label for="ec_${p}">Código Estafeta</label><input id="ec_${p}" name="ec_${p}" value="${esc(c.cod||'')}" autocomplete="off" spellcheck="false"></div></div>
+    <div class="row3"><div><label for="em_${p}">Marca</label><input id="em_${p}" name="em_${p}" value="${esc(c.marca||'')}"></div><div><label for="eme_${p}">Medida</label><input id="eme_${p}" name="eme_${p}" value="${esc(c.medida||'')}"></div><div><label for="emm_${p}">Profundidad (mm)</label><input id="emm_${p}" name="emm_${p}" inputmode="decimal" value="${esc(c.mm??'')}"></div></div></fieldset>`}).join('');
   if(act==='reparar')cuerpo=`<p class="hint">Se registra la reparación en ${ps.length} posición${ps.length>1?'es':''}.</p>`;
-  openModal(`<div class="ov" data-close><form class="sheet" id="fact" data-act="${act}"><h3>${ACC[act].n}</h3><p class="sub">${esc(v.patente)} · ${ps.map(p=>esc(lab(p))).join(', ')}</p>${cuerpo}${comun}
+  openModal(`<div class="ov" data-close><form class="sheet" id="fact" data-act="${act}"><h3>${act==='editar'?'Editar datos del neumático':ACC[act].n}</h3><p class="sub">${esc(v.patente)} · ${ps.map(p=>esc(lab(p))).join(', ')}</p>${cuerpo}${act==='editar'?'':comun}
    <label for="fo">Nota o comentario</label><textarea id="fo" name="obs" placeholder="Opcional"></textarea>
    <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar</button></div></form></div>`);
 }
@@ -555,6 +561,9 @@ async function guardar(act,fd){
     if(act==='cambiar'){const s=g('s_'+p),org=g('or_'+p);np[p]=norm({serie:s,cod:g('cod'),marca:g('marca'),medida:g('medida'),estado:'nuevo',fecha});Object.assign(m,salida(),{serieEntra:s,cod:g('cod'),origen:org,marca:g('marca'),medida:g('medida')})}
     if(act==='inicial'){const s=g('s_'+p);np[p]=norm({serie:s,cod:g('cod'),marca:g('marca'),medida:g('medida'),mm:g('mm'),estado:'inicial',fecha});Object.assign(m,{serieEntra:s,cod:g('cod'),marca:g('marca'),medida:g('medida'),mm:g('mm')})}
     if(act==='reparar'){np[p]={...cur,estado:'reparado',fecha};m.serieSale=cur.serie}
+    if(act==='editar'){const nv={serie:g('es_'+p),cod:g('ec_'+p),marca:g('em_'+p),medida:g('eme_'+p),mm:g('emm_'+p)};const nomb={serie:'serie',cod:'código',marca:'marca',medida:'medida',mm:'mm'};
+      const dif=Object.keys(nv).filter(k=>String(cur[k]??'')!==nv[k]).map(k=>`${nomb[k]}: ${cur[k]||'—'} → ${nv[k]||'—'}`);if(!dif.length)continue;
+      np[p]={...cur,...nv};Object.assign(m,{fecha:hoy(),serieSale:cur.serie||'',serieEntra:nv.serie,cod:nv.cod,marca:nv.marca,medida:nv.medida,mm:nv.mm,obs:[dif.join(' · '),obs].filter(Boolean).join(' · ')})}
     if(act==='retirar'){np[p]=norm({estado:'vacio',fecha});Object.assign(m,salida())}
     if(act==='inspeccion'){const mm=g('mm');np[p]={...cur,mm,estado:g('res')==='Revisar'?'revisar':'ok',fecha};Object.assign(m,{serieSale:cur.serie,mm,obs:[g('res'),obs].filter(Boolean).join(' · ')})}
     m.ts=base.ts+movs.length;movs.push(m)}
@@ -584,6 +593,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if('td' in d){S.td=!S.td;try{localStorage.setItem('neum3d',S.td?'1':'0')}catch(e){}render();return}
   if('reset3' in d){if(T3&&T3.g){fit3();draw3()}return}
   if('clear' in d){S.pick.clear();render();return}
+  if(d.editp){S.pick=new Set([d.editp]);abrir('editar');return}
   if(d.act&&t.tagName==='BUTTON'){abrir(d.act);return}
   if('close' in d){if(t.tagName==='BUTTON'){closeModal();return}if(e.target===t){cerrarSiLimpio();return}}
   if(d.tipo){const T=TIPOS[d.tipo];S.form={tipo:d.tipo,e:[...T.e],rep:T.rep,r:T.r?1:0};keepAdd();return}
